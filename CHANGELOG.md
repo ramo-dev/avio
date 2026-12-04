@@ -48,6 +48,8 @@ without a deprecation period.
   participants panel that focuses anyone in the call. The stage now measures
   again after the waiting screen, so grids respect the header and footer
   padding instead of clipping at the top.
+- Focusing a tile expands the participant name into a larger title at the
+  top-left, in 1:1 and group calls alike.
 - macOS camera and microphone usage descriptions, plus a Settings > Calls
   "Test devices" check that opens `getUserMedia` and shows a local preview.
 - Call layout states: incoming accept/decline, outgoing ringing, active

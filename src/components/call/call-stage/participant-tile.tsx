@@ -6,6 +6,38 @@ import { useSpeaking } from "#/hooks/use-speaking";
 import { cn } from "#/lib/utils";
 import type { CallParticipant } from "#/types/call";
 
+function ParticipantStatusIcons({
+	participant,
+	compact = false,
+}: {
+	participant: CallParticipant;
+	compact?: boolean;
+}) {
+	const badge = compact
+		? "size-5 bg-white/10"
+		: "size-6 bg-black/50 backdrop-blur";
+	return (
+		<span className="flex shrink-0 items-center gap-1">
+			{participant.muted && (
+				<span
+					className={`grid place-items-center rounded-full text-white/70 ${badge}`}
+					title="Microphone off"
+				>
+					<RiMicOffLine className="size-3" />
+				</span>
+			)}
+			{participant.cameraOn === false && (
+				<span
+					className={`grid place-items-center rounded-full text-white/55 ${badge}`}
+					title="Camera off"
+				>
+					<RiVideoOffLine className="size-3" />
+				</span>
+			)}
+		</span>
+	);
+}
+
 export function ParticipantTile({
 	participant,
 	stream,
@@ -98,29 +130,24 @@ export function ParticipantTile({
 				</span>
 			)}
 
-			<div className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-2">
-				<span className="max-w-[75%] truncate rounded-full bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white/85 backdrop-blur">
-					{participant.name}
-				</span>
-				<span className="flex shrink-0 items-center gap-1">
-					{participant.muted && (
-						<span
-							className="grid size-6 place-items-center rounded-full bg-black/50 text-white/75 backdrop-blur"
-							title="Microphone off"
-						>
-							<RiMicOffLine className="size-3" />
-						</span>
-					)}
-					{participant.cameraOn === false && (
-						<span
-							className="grid size-6 place-items-center rounded-full bg-black/50 text-white/55 backdrop-blur"
-							title="Camera off"
-						>
-							<RiVideoOffLine className="size-3" />
-						</span>
-					)}
-				</span>
-			</div>
+			{focused ? (
+				<div className="absolute inset-x-2 top-2 flex items-center justify-between gap-2">
+					<span
+						className="flex max-w-[72%] min-w-0 items-center gap-1.5 rounded-full bg-black/55 py-1 pr-1 pl-3 text-sm font-semibold text-white/90 backdrop-blur"
+						title={participant.name}
+					>
+						<span className="truncate">{participant.name}</span>
+						<ParticipantStatusIcons participant={participant} compact />
+					</span>
+				</div>
+			) : (
+				<div className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-2">
+					<span className="max-w-[75%] truncate rounded-full bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white/85 backdrop-blur">
+						{participant.name}
+					</span>
+					<ParticipantStatusIcons participant={participant} />
+				</div>
+			)}
 		</>
 	);
 
