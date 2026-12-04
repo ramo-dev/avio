@@ -7,14 +7,20 @@ import {
 import { UserAvatar } from "#/components/common/user-avatar/user-avatar";
 import { Button } from "#/components/ui/button";
 import { useCallDuration } from "#/hooks/use-call-duration";
+import { useXmppState } from "#/hooks/xmpp/use-xmpp";
 import { formatDuration } from "#/lib/format/time";
 import { useCall } from "#/providers/call-provider";
 
 export function CallMiniBar() {
 	const { call, endCall, expand, toggleMute } = useCall();
+	const state = useXmppState();
 	const duration = useCallDuration(call?.startedAt ?? null);
 
 	if (!call?.minimized) return null;
+
+	const selfJid = state.account?.bareJid;
+	const participantCount =
+		1 + call.participants.filter((person) => person.jid !== selfJid).length;
 
 	const status =
 		call.status === "active"
@@ -39,8 +45,13 @@ export function CallMiniBar() {
 					<span className="block truncate text-xs font-medium">
 						{call.peerName}
 					</span>
-					<span className="block truncate text-[11px] text-muted-foreground">
-						{status}
+					<span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+						<span className="truncate">{status}</span>
+						{call.group && (
+							<span className="shrink-0 rounded-full bg-muted px-1.5 py-px text-[10px] tabular-nums">
+								{participantCount}
+							</span>
+						)}
 					</span>
 				</span>
 				<RiArrowUpSLine className="ml-auto size-4 shrink-0 text-muted-foreground" />

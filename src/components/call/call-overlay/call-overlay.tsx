@@ -9,9 +9,10 @@ import {
 	RiVideoLine,
 	RiVideoOffLine,
 } from "@remixicon/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { CallChat } from "#/components/call/call-chat/call-chat";
 import { CallControl } from "#/components/call/call-control/call-control";
+import { CallParticipantsBadge } from "#/components/call/call-participants-badge/call-participants-badge";
 import { CallStage } from "#/components/call/call-stage/call-stage";
 import { Button } from "#/components/ui/button";
 import {
@@ -20,6 +21,7 @@ import {
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
 import { useCallDuration } from "#/hooks/use-call-duration";
+import { useXmppState } from "#/hooks/xmpp/use-xmpp";
 import { formatDuration } from "#/lib/format/time";
 import { useCall } from "#/providers/call-provider";
 
@@ -43,15 +45,9 @@ export function CallOverlay() {
 		toggleMute,
 	} = useCall();
 	const duration = useCallDuration(call?.startedAt ?? null);
+	const state = useXmppState();
 	const [chatOpen, setChatOpen] = useState(false);
 	const [settingsOpen, setSettingsOpen] = useState(false);
-	const videoRef = useRef<HTMLVideoElement>(null);
-
-	useEffect(() => {
-		if (videoRef.current && localStream) {
-			videoRef.current.srcObject = localStream;
-		}
-	}, [localStream]);
 
 	useEffect(() => {
 		if (!call) return;
@@ -70,16 +66,26 @@ export function CallOverlay() {
 	const statusText =
 		call.status === "active"
 			? formatDuration(duration)
-			: STATUS_LABELS[call.status];
+			: call.status === "incoming"
+				? `Incoming ${call.kind} call`
+				: STATUS_LABELS[call.status];
+	const selfJid = state.account?.bareJid;
+	const participantCount =
+		1 + call.participants.filter((person) => person.jid !== selfJid).length;
 
 	return (
 		<div className="fixed inset-0 z-50 flex overflow-hidden bg-neutral-950 text-neutral-50">
 			<main className="relative min-w-0 flex-1 bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(40,56,78,0.55)_0%,rgba(20,28,40,0.35)_45%,transparent_100%)]">
 				<header className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-4 md:p-6">
 					<div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-2.5 shadow-lg shadow-black/30 backdrop-blur-xl">
-						<p className="truncate text-base font-semibold tracking-tight">
-							{incoming ? "Incoming" : call.peerName}
-						</p>
+						<div className="flex min-w-0 items-center gap-2">
+							<p className="truncate text-base font-semibold tracking-tight">
+								{call.peerName}
+							</p>
+							{call.group && !incoming && (
+								<CallParticipantsBadge count={participantCount} />
+							)}
+						</div>
 						<p className="mt-0.5 text-sm text-white/60 tabular-nums">
 							{statusText}
 						</p>
@@ -105,28 +111,6 @@ export function CallOverlay() {
 				</header>
 
 				<CallStage call={call} localStream={localStream} />
-
-				{call.kind === "video" && !call.group && !incoming && (
-					<div className="absolute top-24 left-4 z-10 h-32 w-24 overflow-hidden rounded-xl border border-white/10 bg-neutral-900/80 shadow-lg shadow-black/40 backdrop-blur-xl md:top-28 md:left-6 md:h-40 md:w-28">
-						{call.cameraOn && localStream ? (
-							<video
-								ref={videoRef}
-								muted
-								autoPlay
-								playsInline
-								className="size-full scale-x-[-1] object-cover"
-							/>
-						) : (
-							<div className="flex size-full flex-col items-center justify-center gap-2 text-[11px] text-white/40">
-								<RiVideoOffLine className="size-5" />
-								Camera off
-							</div>
-						)}
-						<span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/45 px-1.5 py-0.5 text-[10px] text-white/70 backdrop-blur">
-							You
-						</span>
-					</div>
-				)}
 
 				<footer className="absolute inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-6 md:pb-7">
 					{incoming ? (

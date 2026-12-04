@@ -9,6 +9,9 @@ export interface CallParticipant {
 	name: string;
 	muted?: boolean;
 	cameraOn?: boolean;
+	speaking?: boolean;
+	/** Remote feed once signaling supplies one. */
+	stream?: MediaStream | null;
 }
 
 export interface CallSession {

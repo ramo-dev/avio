@@ -18,8 +18,12 @@ without a deprecation period.
 - The call stage uses floating blurred islands for the header, controls,
   settings, and side chat. The side chat reuses the normal `MessageList` and
   `Composer` (compact panel variant) instead of a parallel implementation.
-- Group audio/video call layout with a responsive participant grid, group
-  call buttons on rooms, and a group preview in Settings > Calls.
+- Group audio/video call layout with an adaptive participant grid: the stage
+  measures itself and picks the column count that yields the largest 16:9
+  tiles, centers ragged last rows, and switches to two columns in portrait.
+  Self video is mirrored, remote feeds attach per participant, and the header
+  shows a rounded participant counter without repeating the call name. Group
+  call buttons appear on rooms, and Settings > Calls previews the stage.
 - macOS camera and microphone usage descriptions, plus a Settings > Calls
   "Test devices" check that opens `getUserMedia` and shows a local preview.
 - Call layout states: incoming accept/decline, outgoing ringing, active
