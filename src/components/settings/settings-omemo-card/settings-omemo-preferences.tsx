@@ -58,6 +58,16 @@ export function SettingsOmemoPreferences() {
 		});
 	}
 
+	function toggleBlindTrust(next: boolean) {
+		setBlindTrust(next);
+		toast(
+			next
+				? "Blind trust on. New OMEMO devices are trusted automatically — verify fingerprints when you can."
+				: "Blind trust off. New OMEMO devices need your approval.",
+			{ id: "omemo-blind-trust" },
+		);
+	}
+
 	const description = !connectable
 		? "Connect to XMPP first."
 		: !enabled
@@ -89,7 +99,7 @@ export function SettingsOmemoPreferences() {
 					<Switch
 						aria-label="Blind trust new OMEMO devices"
 						checked={security.blindTrust}
-						onCheckedChange={setBlindTrust}
+						onCheckedChange={toggleBlindTrust}
 					/>
 				}
 			/>
