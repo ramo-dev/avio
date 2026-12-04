@@ -9,6 +9,12 @@ const dayFormatter = new Intl.DateTimeFormat(undefined, {
 	day: "numeric",
 });
 
+const olderFormatter = new Intl.DateTimeFormat(undefined, {
+	month: "short",
+	day: "numeric",
+	year: "numeric",
+});
+
 export function formatMessageTime(timestamp: number): string {
 	return timeFormatter.format(new Date(timestamp));
 }
@@ -35,7 +41,10 @@ export function formatRelativeTime(
 	const hours = Math.floor(minutes / 60);
 	if (hours < 24) return `${hours}h`;
 	const days = Math.floor(hours / 24);
-	return `${days}d`;
+	if (days < 7) return `${days}d`;
+	const date = new Date(timestamp);
+	const sameYear = date.getFullYear() === new Date(now).getFullYear();
+	return (sameYear ? dayFormatter : olderFormatter).format(date);
 }
 
 export function formatDuration(seconds: number): string {

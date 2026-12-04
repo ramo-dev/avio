@@ -55,6 +55,7 @@ export function ConversationItem({
 					<Link
 						{...link}
 						role="option"
+						title={item.name}
 						aria-selected={selected}
 						className={conversationItemVariants({
 							state: selected ? "selected" : "default",

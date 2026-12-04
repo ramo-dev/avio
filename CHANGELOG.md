@@ -49,6 +49,11 @@ without a deprecation period.
   instead of leaving it as "sent".
 
 ### Fixed
+- Conversation timestamps switch to a date after a week instead of growing
+  into values like "1067d".
+- Avatar initials skip a leading emoji, so names like "🙂 Aleksandra" show
+  "AL" instead of a broken glyph pair.
+- Truncated conversation names expose the full name on hover.
 - Whitespace-only messages are no longer sent from the composer or by
   pressing Enter.
 - Reconnects reset stale presence, typing, and room occupants.
