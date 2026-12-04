@@ -73,6 +73,10 @@ export function createComposerSend(options: ComposerSendOptions): () => void {
 			return;
 		}
 
+		const hasFiles =
+			staged.length > 0 && Boolean(onSendFiles) && !contextActive;
+		if (body.trim().length === 0 && !hasFiles) return;
+
 		if (staged.length > 0 && onSendFiles && !contextActive) {
 			markUploading();
 			try {

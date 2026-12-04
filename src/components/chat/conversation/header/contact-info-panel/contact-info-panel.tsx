@@ -8,6 +8,7 @@ import {
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { ContactInfoOmemo } from "#/components/chat/conversation/header/contact-info-panel/contact-info-omemo";
+import { ContactPreferences } from "#/components/chat/conversation/header/contact-info-panel/contact-preferences";
 import { UserAvatar } from "#/components/common/user-avatar/user-avatar";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -79,9 +80,11 @@ function DetailRow({
 export function ContactInfoPanel({
 	jid,
 	showOmemo = true,
+	showPreferences = true,
 }: {
 	jid: string;
 	showOmemo?: boolean;
+	showPreferences?: boolean;
 }) {
 	const state = useXmppState();
 	const contact = state.contacts[jid];
@@ -181,6 +184,8 @@ export function ContactInfoPanel({
 					</div>
 				</DetailRow>
 			</dl>
+
+			{showPreferences && <ContactPreferences jid={jid} />}
 
 			{showOmemo && <ContactInfoOmemo jid={jid} />}
 		</div>

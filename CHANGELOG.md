@@ -9,6 +9,9 @@ without a deprecation period.
 ## [Unreleased]
 
 ### Added
+- Per-chat settings in the contact panel: mute notifications, pin, favorite,
+  and archive, stored per account and shared with the chat list.
+- "Close chat with Escape" and a read-receipts switch under Settings → Chats.
 - OMEMO "Blind trust new devices" setting, matching Gajim's opt-in flow for
   trusting new devices until they are verified.
 - Desktop foundation: single-instance launch, window state restore, tray menu,
@@ -40,6 +43,8 @@ without a deprecation period.
   instead of leaving it as "sent".
 
 ### Fixed
+- Whitespace-only messages are no longer sent from the composer or by
+  pressing Enter.
 - Reconnects reset stale presence, typing, and room occupants.
 - MAM and roster results that resolve after a session was superseded are
   discarded.

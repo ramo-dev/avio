@@ -10,7 +10,12 @@ export const DEFAULT_SETTINGS: Settings = {
 	version: SETTINGS_VERSION,
 	appearance: { theme: "system" },
 	sounds: { muted: false, volume: 0.5 },
-	chats: { enterToSend: true, typingIndicators: true, readReceipts: true },
+	chats: {
+		enterToSend: true,
+		typingIndicators: true,
+		readReceipts: true,
+		closeWithEscape: false,
+	},
 	notifications: { enabled: false, previews: true },
 	security: {
 		defaultEncryption: "none",
@@ -134,6 +139,10 @@ export function normalizeSettings(value: unknown): Settings {
 				chats?.readReceipts,
 				DEFAULT_SETTINGS.chats.readReceipts,
 			),
+			closeWithEscape: asBoolean(
+				chats?.closeWithEscape,
+				DEFAULT_SETTINGS.chats.closeWithEscape,
+			),
 		},
 		notifications: {
 			enabled: asBoolean(
@@ -245,27 +254,6 @@ export function setSoundVolume(volume: number) {
 	settingsStore.update((current) => ({
 		...current,
 		sounds: { ...current.sounds, volume },
-	}));
-}
-
-export function setEnterToSend(enterToSend: boolean) {
-	settingsStore.update((current) => ({
-		...current,
-		chats: { ...current.chats, enterToSend },
-	}));
-}
-
-export function setTypingIndicators(typingIndicators: boolean) {
-	settingsStore.update((current) => ({
-		...current,
-		chats: { ...current.chats, typingIndicators },
-	}));
-}
-
-export function setReadReceipts(readReceipts: boolean) {
-	settingsStore.update((current) => ({
-		...current,
-		chats: { ...current.chats, readReceipts },
 	}));
 }
 

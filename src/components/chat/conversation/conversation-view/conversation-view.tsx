@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { Composer } from "#/components/chat/composer/composer";
 import { InvitePreviewBanner } from "#/components/chat/conversation/conversation-view/invite-preview-banner";
+import { useConversationEscapeClose } from "#/components/chat/conversation/conversation-view/use-close-with-escape";
 import { useMarkConversationRead } from "#/components/chat/conversation/conversation-view/use-mark-read";
 import { useRoomInvitePreview } from "#/components/chat/conversation/conversation-view/use-room-invite-preview";
 import { ConversationHeader } from "#/components/chat/conversation/header/conversation-header/conversation-header";
@@ -57,6 +58,7 @@ export function ConversationView({
 		: displayJidName(jid, contact?.name);
 	const presence = contact?.presence ?? OFFLINE_PRESENCE;
 	const connected = state.connection.status === "connected";
+	useConversationEscapeClose();
 
 	const [searchOpen, setSearchOpen] = useState(false);
 	const [searchQuery, setSearchQuery] = useState("");

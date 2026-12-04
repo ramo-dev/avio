@@ -13,6 +13,8 @@ export interface ChatSettings {
 	enterToSend: boolean;
 	typingIndicators: boolean;
 	readReceipts: boolean;
+	/** Close the open conversation with Escape when focus is not in an input. */
+	closeWithEscape: boolean;
 }
 
 export interface NotificationSettings {
