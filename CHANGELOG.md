@@ -45,9 +45,9 @@ without a deprecation period.
   discarded.
 - Unencrypted attachment messages include the first download URL as a fallback
   body, so clients that ignore body-less OOB messages still render the file.
-- OMEMO fingerprints hash the raw 32-byte Curve25519 identity key as XEP-0384
-  recommends, instead of the 33-byte libsignal serialization with its `0x05`
-  prefix. Existing fingerprints change and devices must be re-verified once.
+- OMEMO fingerprints show the raw 32-byte Curve25519 identity key as grouped
+  lowercase hex, as XEP-0384 specifies, instead of a SHA-256 digest. They now
+  match Gajim and Conversations. Trust already given to a key is unaffected.
 
 ## [0.1.0-dev.0] - 2026-10-29
 

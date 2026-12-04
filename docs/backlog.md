@@ -72,9 +72,8 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
   them only through a failed send or an opened contact panel.
 - **OMEMO2 PEP (XEP-0384)** — legacy 0.3.0 device lists and bundles are
   implemented. Add the `urn:xmpp:omemo:2` device-list/bundle nodes and
-  version-aware selection after 1:1 messaging works. This is required before
-  Avio fingerprints can match newer Gajim/Conversations, which publish a
-  separate OMEMO 2 device list and identity keys.
+  version-aware selection after 1:1 messaging works. Until then, devices that
+  publish only an OMEMO 2 device list will not show up in Avio's device picker.
 - **OpenPGP for XMPP (XEP-0374)** — Gajim supports it for 1:1, groups, and files.
   Defer until OMEMO 1:1 is stable; `openpgp` is LGPL-3.0+ and GPLv3-compatible.
 - **Key storage** — passphrase-encrypted IndexedDB storage exists in
