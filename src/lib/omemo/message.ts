@@ -159,22 +159,26 @@ export class OmemoMessageCipher {
 		plaintext: string,
 		deviceIds: number[],
 		context?: OmemoMessageContext,
+		deviceJids?: Map<number, string>,
 	): Promise<OmemoEncryptedMessage> {
 		try {
 			const localDeviceId = await this.localDeviceId();
 			const recipients = normalizeRecipients(deviceIds);
+			const jidFor = (deviceId: number) => deviceJids?.get(deviceId) ?? to;
 
 			for (const deviceId of recipients) {
-				await this.engine.requireTrustedDevice(to, deviceId);
-				await this.engine.ensureSession(to, deviceId);
+				const jid = jidFor(deviceId);
+				await this.engine.requireTrustedDevice(jid, deviceId);
+				await this.engine.ensureSession(jid, deviceId);
 			}
 
 			const content = await encryptContent(encodePayload(plaintext, context));
 			const keys: OmemoCipherKey[] = [];
 			for (const deviceId of recipients) {
-				const result = await this.sessionCipher(to, deviceId).encrypt(
-					content.keyMaterial,
-				);
+				const result = await this.sessionCipher(
+					jidFor(deviceId),
+					deviceId,
+				).encrypt(content.keyMaterial);
 				keys.push({
 					rid: deviceId,
 					preKey: result.type === 3,

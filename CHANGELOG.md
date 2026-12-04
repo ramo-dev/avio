@@ -9,6 +9,8 @@ without a deprecation period.
 ## [Unreleased]
 
 ### Added
+- OMEMO "Blind trust new devices" setting, matching Gajim's opt-in flow for
+  trusting new devices until they are verified.
 - Desktop foundation: single-instance launch, window state restore, tray menu,
   `xmpp:`/`avio://` deep links, native clipboard fallback, and file logging.
 - Attachments now save through a native OS save dialog on desktop instead of
@@ -122,6 +124,8 @@ without a deprecation period.
 - Read state survives a refresh: delivered/read receipts are stored locally and
   re-applied when MAM replays the conversation. Add a Settings > Chats toggle to
   stop sending read receipts.
+- Replaced browser-specific wording in the desktop UI with client/device
+  wording for notifications, passwords, server capabilities, and OMEMO.
 - "Encrypt new direct chats by default" is now a guided switch: turning it on
   before OMEMO is ready scrolls to setup/unlock and focuses the passphrase, and
   the default is saved only once OMEMO can encrypt.

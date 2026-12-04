@@ -26,7 +26,14 @@ export function NotificationBridge() {
 	useEffect(() => {
 		const accountJid = state.account?.bareJid;
 		if (!accountJid) return;
-		return () => clearNotifications(accountJid);
+		return () => {
+			clearNotifications(accountJid);
+			if (isDesktopShell()) {
+				void import("@tauri-apps/plugin-notification")
+					.then(({ removeAllActive }) => removeAllActive())
+					.catch(() => undefined);
+			}
+		};
 	}, [state.account?.bareJid]);
 
 	const accountJid = state.account?.bareJid ?? null;
@@ -121,7 +128,7 @@ export function NotificationBridge() {
 				const preference = preferences[jid];
 				if (preference?.muted || preference?.archived) continue;
 
-				const name =
+				const senderName =
 					conversation.kind === "group"
 						? (conversation.title ?? jid)
 						: displayJidName(jid, state.contacts[jid]?.name);
@@ -129,6 +136,12 @@ export function NotificationBridge() {
 					message.body.trim() ||
 					message.attachments?.[0]?.name ||
 					"New message";
+				const name = notifications.previews
+					? senderName
+					: conversation.kind === "group"
+						? "New group message"
+						: "New message";
+				const body = notifications.previews ? preview : "Open Avio to read it.";
 
 				if (!(visible && state.activeJid === jid)) {
 					addNotification(accountJid, {
@@ -136,7 +149,7 @@ export function NotificationBridge() {
 						jid,
 						kind: conversation.kind,
 						name,
-						body: preview,
+						body,
 						timestamp: message.timestamp,
 						read: false,
 					});
@@ -145,7 +158,7 @@ export function NotificationBridge() {
 				if (visible) continue;
 				showSystemNotification(
 					name,
-					notifications.previews ? preview : "New message",
+					body,
 					jid,
 					conversation.kind,
 					`${jid}:${message.id}`,
@@ -162,13 +175,18 @@ export function NotificationBridge() {
 			const preference = preferences[request.roomJid];
 			if (preference?.muted || preference?.archived) continue;
 
-			const title = `Invited to ${request.roomName}`;
+			const title = notifications.previews
+				? `Invited to ${request.roomName}`
+				: "New group invite";
+			const body = notifications.previews
+				? request.reason || "You were invited to this group chat."
+				: "Open Avio to review the invitation.";
 			addNotification(accountJid, {
 				id: `invite:${requestKey}`,
 				jid: request.roomJid,
 				kind: "group",
 				name: title,
-				body: request.reason || "You were invited to this group chat.",
+				body,
 				timestamp: request.receivedAt,
 				read: false,
 				invite: true,
@@ -176,7 +194,7 @@ export function NotificationBridge() {
 			if (!visible) {
 				showSystemNotification(
 					title,
-					request.reason || "You were invited to this group chat.",
+					body,
 					request.roomJid,
 					"group",
 					`invite:${requestKey}`,

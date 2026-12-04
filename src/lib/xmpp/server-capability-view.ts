@@ -56,9 +56,9 @@ export const SERVER_STATUS_META: Record<
 		label: "Available",
 	},
 	unsupported: {
-		title: "Not in this browser",
-		hint: "Limited by browser capabilities",
-		label: "Browser n/a",
+		title: "Not in this client",
+		hint: "Limited by client capabilities",
+		label: "Client n/a",
 	},
 };
 
@@ -153,7 +153,7 @@ export function buildServerServiceViews(
 			id: "srv",
 			name: "SRV records",
 			description:
-				"Browsers cannot query DNS SRV. Endpoints come from host-meta (XEP-0156) and conventional paths.",
+				"This client cannot query DNS SRV. Endpoints come from host-meta (XEP-0156) and conventional paths.",
 			status: "unsupported",
 		},
 	];

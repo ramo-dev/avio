@@ -63,6 +63,7 @@ describe("settings preferences", () => {
 		expect(settings.security).toEqual({
 			defaultEncryption: "none",
 			rememberOmemoUnlock: false,
+			blindTrust: false,
 		});
 	});
 

@@ -25,6 +25,8 @@ export type DefaultEncryption = "none" | "omemo";
 export interface SecuritySettings {
 	defaultEncryption: DefaultEncryption;
 	rememberOmemoUnlock: boolean;
+	/** Automatically trust new OMEMO devices until the user verifies them. */
+	blindTrust: boolean;
 }
 
 export interface Settings {

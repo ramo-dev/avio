@@ -12,7 +12,11 @@ export const DEFAULT_SETTINGS: Settings = {
 	sounds: { muted: false, volume: 0.5 },
 	chats: { enterToSend: true, typingIndicators: true, readReceipts: true },
 	notifications: { enabled: false, previews: true },
-	security: { defaultEncryption: "none", rememberOmemoUnlock: false },
+	security: {
+		defaultEncryption: "none",
+		rememberOmemoUnlock: false,
+		blindTrust: false,
+	},
 };
 
 export interface SettingsStorage {
@@ -147,6 +151,10 @@ export function normalizeSettings(value: unknown): Settings {
 				security?.rememberOmemoUnlock,
 				DEFAULT_SETTINGS.security.rememberOmemoUnlock,
 			),
+			blindTrust: asBoolean(
+				security?.blindTrust,
+				DEFAULT_SETTINGS.security.blindTrust,
+			),
 		},
 	};
 }
@@ -272,19 +280,5 @@ export function setNotificationPreviews(previews: boolean) {
 	settingsStore.update((current) => ({
 		...current,
 		notifications: { ...current.notifications, previews },
-	}));
-}
-
-export function setDefaultEncryption(defaultEncryption: "none" | "omemo") {
-	settingsStore.update((current) => ({
-		...current,
-		security: { ...current.security, defaultEncryption },
-	}));
-}
-
-export function setRememberOmemoUnlock(rememberOmemoUnlock: boolean) {
-	settingsStore.update((current) => ({
-		...current,
-		security: { ...current.security, rememberOmemoUnlock },
 	}));
 }

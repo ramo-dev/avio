@@ -4,9 +4,10 @@ import { SettingRow } from "#/components/settings/setting-row/setting-row";
 import { Switch } from "#/components/ui/switch";
 import { useSettings } from "#/hooks/use-settings";
 import {
+	setBlindTrust,
 	setDefaultEncryption,
 	setRememberOmemoUnlock,
-} from "#/lib/settings/preferences";
+} from "#/lib/settings/security-preferences";
 import { useOmemo } from "#/providers/omemo-provider";
 
 /**
@@ -78,6 +79,17 @@ export function SettingsOmemoPreferences() {
 						checked={enabled}
 						disabled={!connectable}
 						onCheckedChange={toggleDefault}
+					/>
+				}
+			/>
+			<SettingRow
+				title="Blind trust new devices"
+				description="Automatically trust new OMEMO devices until you verify them. Faster, but a compromised device list could receive your messages."
+				control={
+					<Switch
+						aria-label="Blind trust new OMEMO devices"
+						checked={security.blindTrust}
+						onCheckedChange={setBlindTrust}
 					/>
 				}
 			/>

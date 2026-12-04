@@ -23,7 +23,7 @@ export async function loadEncryptedAttachment(
 		response = await fetch(target, { credentials: "omit" });
 	} catch {
 		throw new Error(
-			"The encrypted file could not be downloaded. The file host may block browser downloads (CORS).",
+			"The encrypted file could not be downloaded. The file host may block cross-origin downloads (CORS).",
 		);
 	}
 	if (!response.ok) {

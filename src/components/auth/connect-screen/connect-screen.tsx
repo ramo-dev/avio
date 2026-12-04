@@ -32,8 +32,8 @@ export function ConnectScreen() {
 					<ConnectForm />
 
 					<p className="text-center text-xs leading-relaxed text-muted-foreground">
-						Your connection goes directly to your XMPP server. Your password is
-						never stored in the browser.
+						Your connection goes directly to your XMPP server. Your password
+						stays on this device and is never sent anywhere else.
 					</p>
 				</div>
 			</section>

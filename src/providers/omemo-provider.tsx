@@ -71,6 +71,7 @@ export function OmemoProvider({ children }: { children: ReactNode }) {
 		accountJid,
 		connectionStatus: state.connection.status,
 		rememberUnlock: security.rememberOmemoUnlock,
+		blindTrust: security.blindTrust,
 	});
 	const { accountRef, status, resetIdle } = session;
 	const { preferences: encryptedJids, setPreference: setEncryptionEnabled } =

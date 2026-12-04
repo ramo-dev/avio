@@ -194,6 +194,21 @@ describe("OmemoAccount", { timeout: 60_000 }, () => {
 		expect(decrypted.trusted).toBe(true);
 	});
 
+	it("blind trusts new devices when enabled", async () => {
+		const server = new PepServer();
+		const raw = new MemoryOmemoEnvelopePersistence();
+		const alice = createAccount(ALICE, server, raw, true);
+		const bob = createAccount(BOB, server, raw);
+		await alice.setup(PASSPHRASE);
+		await bob.setup(PASSPHRASE);
+
+		const envelope = await alice.encryptFor(BOB, "hello");
+
+		expect(envelope.keys.length).toBeGreaterThan(0);
+		const devices = await alice.listDevices(BOB);
+		expect(devices[0]?.trusted).toBe(true);
+	});
+
 	it("blocks encryption until the recipient device is trusted", async () => {
 		const { alice } = await createReadyPair();
 

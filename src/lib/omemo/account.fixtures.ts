@@ -68,11 +68,13 @@ export function createAccount(
 	accountJid: string,
 	server: PepServer,
 	raw: MemoryOmemoEnvelopePersistence,
+	blindTrust = false,
 ): OmemoAccount {
 	return new OmemoAccount({
 		accountJid,
 		pep: new TestPepClient(server, accountJid),
 		raw,
+		blindTrust: () => blindTrust,
 	});
 }
 
