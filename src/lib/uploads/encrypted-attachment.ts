@@ -1,5 +1,6 @@
 import { MAX_ENCRYPTED_MEDIA_BYTES } from "#/lib/omemo/media";
 import { getMediaCipher } from "#/lib/omemo/media-cipher";
+import { saveAttachmentBytes } from "#/lib/platform/files";
 import {
 	assertSafeRemoteUrl,
 	readResponseWithLimit,
@@ -43,21 +44,17 @@ export async function loadEncryptedAttachment(
 }
 
 /**
- * In-webview save path for encrypted attachments.
- *
- * A native build should replace this with an OS save dialog so downloads never
- * round-trip through a blob URL in the webview.
+ * Decrypts an attachment and saves it: native dialog on desktop, download on
+ * the web harness.
  */
 export async function saveEncryptedAttachment(
 	attachment: MessageAttachment,
 	cipher: MediaCipher = getMediaCipher(),
 ): Promise<void> {
 	const blob = await loadEncryptedAttachment(attachment, cipher);
-	const url = URL.createObjectURL(blob);
-	const link = document.createElement("a");
-	link.href = url;
-	link.download = attachment.name;
-	link.rel = "noreferrer";
-	link.click();
-	window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+	await saveAttachmentBytes(
+		new Uint8Array(await blob.arrayBuffer()),
+		attachment.name,
+		blob.type,
+	);
 }

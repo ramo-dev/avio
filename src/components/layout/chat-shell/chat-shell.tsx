@@ -4,6 +4,7 @@ import { IconRail } from "#/components/layout/icon-rail/icon-rail";
 import { RightSidebarCard } from "#/components/layout/right-sidebar/right-sidebar-card/right-sidebar-card";
 import { RightSidebarDrawer } from "#/components/layout/right-sidebar/right-sidebar-drawer/right-sidebar-drawer";
 import { SettingsHost } from "#/components/settings/settings-host/settings-host";
+import { useDeepLinks } from "#/hooks/use-deep-links";
 import { useMediaQuery } from "#/hooks/use-media-query";
 import {
 	RightSidebarProvider,
@@ -18,6 +19,7 @@ export function ChatShell({
 	children: React.ReactNode;
 	showRail?: boolean;
 }) {
+	useDeepLinks();
 	return (
 		<SettingsProvider>
 			<RightSidebarProvider>

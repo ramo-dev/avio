@@ -48,6 +48,8 @@
     "@tanstack/react-router-ssr-query": "1.167.3",
     "@tanstack/react-start": "1.169.4",
     "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/plugin-clipboard-manager": "^2.5.0",
+    "@tauri-apps/plugin-deep-link": "^2.6.3",
     "@tauri-apps/plugin-notification": "^2.8.1",
     "@web-kits/audio": "^0.2.0",
     "class-variance-authority": "^0.7.1",

@@ -8,6 +8,8 @@ import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { Card } from "#/components/ui/card";
 import { formatBytes } from "#/lib/chat/attachments";
+import { isDesktopShell } from "#/lib/platform/desktop-shell";
+import { saveRemoteAttachment } from "#/lib/platform/files";
 import { saveEncryptedAttachment } from "#/lib/uploads/encrypted-attachment";
 import { cn } from "#/lib/utils";
 import type { MessageAttachment } from "#/types/attachment";
@@ -56,7 +58,7 @@ export function AttachmentFile({
 		</Card>
 	);
 
-	if (!encrypted) {
+	if (!encrypted && !isDesktopShell()) {
 		return (
 			<a
 				href={attachment.url}
@@ -68,6 +70,28 @@ export function AttachmentFile({
 				{card}
 			</a>
 		);
+	}
+
+	async function savePlain() {
+		setSaving(true);
+		try {
+			await saveRemoteAttachment(attachment.url, attachment.name);
+		} catch (error) {
+			if (isDesktopShell()) {
+				// The host may not allow CORS. Let the shell's navigation guard
+				// hand the URL to the system browser instead.
+				window.location.href = attachment.url;
+				return;
+			}
+			toast.error(
+				error instanceof Error
+					? error.message
+					: "The file could not be downloaded.",
+				{ id: "attachment-download" },
+			);
+		} finally {
+			setSaving(false);
+		}
 	}
 
 	async function save() {
@@ -89,10 +113,10 @@ export function AttachmentFile({
 	return (
 		<button
 			type="button"
-			onClick={() => void save()}
+			onClick={() => void (encrypted ? save() : savePlain())}
 			disabled={saving}
 			className="w-fit max-w-full text-left"
-			aria-label={`Download encrypted file ${attachment.name}`}
+			aria-label={`Download ${encrypted ? "encrypted file" : "file"} ${attachment.name}`}
 		>
 			{card}
 		</button>

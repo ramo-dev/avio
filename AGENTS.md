@@ -5,7 +5,7 @@ Avio is a desktop XMPP client for macOS, Windows, and Linux. The app is a static
 ## Stack
 
 - TanStack Start (SPA mode), React 19, TypeScript, Vite, Tailwind CSS v4
-- Tauri v2 desktop shell in `src-tauri/` (Rust): window, navigation guard, external-link allow-list
+- Tauri v2 desktop shell in `src-tauri/` (Rust): window, navigation guard, tray, native notifications, deep links, keychain, external-link allow-list
 - shadcn/ui with the **Base UI** registry (`base-vega`), never Radix
 - `@remixicon/react` for icons, never Lucide or inline SVGs
 - `stanza` for XMPP, `@shadcn/react` for message scrolling
@@ -54,7 +54,7 @@ src/
   config/        app and XMPP defaults
   routes/        thin TanStack route files
   styles/        CSS split by responsibility
-src-tauri/       Tauri v2 shell: window, navigation guard, external-link allow-list
+src-tauri/       Tauri v2 shell: window, navigation guard, tray, notifications, deep links, keychain
 docs/
   architecture.md
   backlog.md

@@ -9,6 +9,10 @@ without a deprecation period.
 ## [Unreleased]
 
 ### Added
+- Desktop foundation: single-instance launch, window state restore, tray menu,
+  `xmpp:`/`avio://` deep links, native clipboard fallback, and file logging.
+- Attachments now save through a native OS save dialog on desktop instead of
+  `<a download>` or a webview blob URL.
 - Desktop builds use the OS notification center through Tauri, with native
   permission requests and click-to-open routing. Browser notification copy and
   APIs are no longer used in the shell.
