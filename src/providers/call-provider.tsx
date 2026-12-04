@@ -217,6 +217,15 @@ export function CallProvider({ children }: { children: ReactNode }) {
 		media,
 	});
 
+	// A real call cannot continue without local capture: stop the session so
+	// the peer is not left ringing, record the failed row, and surface why.
+	useEffect(() => {
+		if (!call || call.preview || !media.mediaError) return;
+		if (call.direction === "incoming") declineSignaling();
+		else endSignaling();
+		startFailed(call, media.mediaError);
+	}, [call, media.mediaError, declineSignaling, endSignaling, startFailed]);
+
 	// Layout preview: outgoing calls that are not wired to signaling still
 	// progress through ringing → connecting → active so every state is visible.
 	useEffect(() => {

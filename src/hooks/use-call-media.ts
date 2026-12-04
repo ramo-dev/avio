@@ -36,11 +36,18 @@ export function useCallMedia({
 	callId: string | null;
 }): CallMedia {
 	const [localStream, setLocalStream] = useState<MediaStream | null>(null);
-	const [mediaError, setMediaError] = useState<string | null>(null);
+	const [errorState, setErrorState] = useState<{
+		callId: string;
+		message: string;
+	} | null>(null);
 	const streamRef = useRef<MediaStream | null>(null);
+	// Scope the error to the call that produced it, so a failed call cannot
+	// fail the next one through stale state.
+	const mediaError = errorState?.callId === callId ? errorState.message : null;
 
 	useEffect(() => {
 		if (!active || !callId) return;
+		const sessionId = callId;
 		let cancelled = false;
 
 		async function start() {
@@ -56,9 +63,14 @@ export function useCallMedia({
 				stopTracks(streamRef.current);
 				streamRef.current = stream;
 				setLocalStream(stream);
-				setMediaError(null);
+				setErrorState(null);
 			} catch (error) {
-				if (!cancelled) setMediaError(mediaErrorMessage(error));
+				if (!cancelled) {
+					setErrorState({
+						callId: sessionId,
+						message: mediaErrorMessage(error),
+					});
+				}
 			}
 		}
 		void start();

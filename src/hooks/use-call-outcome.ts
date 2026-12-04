@@ -37,13 +37,13 @@ export function useCallOutcome({
 	);
 
 	const startFailed = useCallback(
-		(session: CallSession) => {
+		(session: CallSession, message = "The call could not be started.") => {
 			record(session, {
 				direction: session.direction,
 				status: "failed",
 			});
 			setCall(null);
-			toast.error("The call could not be started.");
+			toast.error(message);
 		},
 		[record, setCall],
 	);

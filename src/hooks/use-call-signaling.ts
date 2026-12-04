@@ -33,7 +33,7 @@ export function useCallSignaling({
 	resolvePeerName: (jid: string) => string;
 	resolveCallTarget: (jid: string) => string;
 	onTerminated: (call: CallSession, reason?: string) => void;
-	onStartFailed: (call: CallSession, error: unknown) => void;
+	onStartFailed: (call: CallSession) => void;
 }) {
 	const callRef = useRef<CallSession | null>(call);
 	const sessionRef = useRef<SignalingSession | null>(null);
@@ -166,7 +166,7 @@ export function useCallSignaling({
 
 		const target = resolveCallTargetRef.current(call.peerJid);
 		if (target === call.peerJid) {
-			onStartFailedRef.current(call, new Error("Contact unavailable"));
+			onStartFailedRef.current(call);
 			return;
 		}
 
@@ -188,10 +188,10 @@ export function useCallSignaling({
 				if (sessionRef.current !== session) return;
 				session.sid = sid;
 			})
-			.catch((error: unknown) => {
+			.catch(() => {
 				if (sessionRef.current !== session) return;
 				sessionRef.current = null;
-				onStartFailedRef.current(call, error);
+				onStartFailedRef.current(call);
 			});
 	}, [actions, call, localStream]);
 
@@ -218,11 +218,11 @@ export function useCallSignaling({
 						: active,
 				);
 			})
-			.catch((error: unknown) => {
+			.catch(() => {
 				if (sessionRef.current !== session) return;
 				actions.endJingleCall(session.sid);
 				sessionRef.current = null;
-				onStartFailedRef.current(call, error);
+				onStartFailedRef.current(call);
 			});
 	}, [actions, call, localStream, setCall]);
 
