@@ -72,7 +72,11 @@ End-to-end encryption for direct chats is opt-in per conversation and protected 
 The same client wrapped in Tauri v2, using your system webview. It adds a native window, tray menu, OS notifications, `xmpp:`/`avio://` deep links, native save dialogs, and keychain-backed password storage, with no bundled browser and no second account.
 
 ### 6. Direct audio and video calls
-One-to-one calls negotiate over Jingle and WebRTC. Remote audio and video attach to the participant gallery, with mute, camera, minimize, in-call chat, and local call history. A TURN relay can be configured at build time for restrictive networks. Group calls still use the experimental layout preview; group signaling and an SFU are not implemented.
+One-to-one calls negotiate over Jingle and WebRTC. Remote audio and video
+attach to the participant gallery, with mute, camera, minimize, in-call chat,
+and local call history. A TURN relay can be configured at build time for
+restrictive networks. Group calls still use the experimental layout preview;
+group signaling and an SFU are not implemented.
 
 ---
 
