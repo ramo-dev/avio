@@ -11,6 +11,40 @@ const IMAGE_EXTENSIONS = /[.](png|jpe?g|gif|webp|avif|heic|bmp|svg)$/i;
 const VIDEO_EXTENSIONS = /[.](mp4|webm|mov|m4v|avi|mkv)$/i;
 const AUDIO_EXTENSIONS = /[.](mp3|m4a|aac|ogg|oga|opus|wav|flac|weba)$/i;
 
+const MIME_TYPES: Record<string, string> = {
+	png: "image/png",
+	jpg: "image/jpeg",
+	jpeg: "image/jpeg",
+	gif: "image/gif",
+	webp: "image/webp",
+	avif: "image/avif",
+	heic: "image/heic",
+	bmp: "image/bmp",
+	svg: "image/svg+xml",
+	mp4: "video/mp4",
+	webm: "video/webm",
+	mov: "video/quicktime",
+	m4v: "video/x-m4v",
+	avi: "video/x-msvideo",
+	mkv: "video/x-matroska",
+	mp3: "audio/mpeg",
+	m4a: "audio/mp4",
+	aac: "audio/aac",
+	ogg: "audio/ogg",
+	oga: "audio/ogg",
+	opus: "audio/ogg",
+	wav: "audio/wav",
+	flac: "audio/flac",
+	weba: "audio/webm",
+	pdf: "application/pdf",
+};
+
+/** Best-effort MIME type for attachments whose sender did not provide one. */
+export function mimeTypeFromName(name: string): string | undefined {
+	const extension = name.split(".").at(-1)?.toLowerCase();
+	return extension ? MIME_TYPES[extension] : undefined;
+}
+
 export function kindFromName(name: string, mimeType?: string): StagedKind {
 	if (mimeType?.startsWith("image/")) return "image";
 	if (mimeType?.startsWith("video/")) return "video";

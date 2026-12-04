@@ -67,8 +67,7 @@ export function Composer({
 	const insertAtCaret = useComposerInsert(textareaRef, body, setBody);
 	const contextActive = Boolean(replyTo || editing);
 
-	const canAttach =
-		Boolean(onSendFiles) && !disabled && !contextActive && !encryptionEnabled;
+	const canAttach = Boolean(onSendFiles) && !disabled && !contextActive;
 	const {
 		staged,
 		stage,
@@ -88,17 +87,13 @@ export function Composer({
 		jid,
 		isDirect,
 		omemo,
-		stagedCount: staged.length,
-		clearStaged: clear,
 		setBody,
 	});
 	const uploading = staged.some((item) => item.uploading);
 	const canSend =
 		!disabled &&
 		!uploading &&
-		(encryptionEnabled
-			? body.trim().length > 0
-			: body.trim().length > 0 || (!contextActive && staged.length > 0));
+		(body.trim().length > 0 || (!contextActive && staged.length > 0));
 
 	// Expand once the text wraps or contains a newline. Collapse only when
 	// empty, so the wider expanded layout can't flip it back and forth.
@@ -184,7 +179,7 @@ export function Composer({
 					event.preventDefault();
 					send();
 				}}
-				className="shrink-0 bg-background p-3 md:p-5 md:pb-3 pb-8"
+				className="shrink-0 bg-background p-3 md:p-5"
 			>
 				<div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
 					{contextActive && (
@@ -239,7 +234,7 @@ export function Composer({
 							className={cn(
 								"max-h-40 min-h-9 w-full resize-none border-0 bg-transparent py-2 shadow-none [field-sizing:content] focus-visible:ring-0 dark:bg-transparent",
 								isDirect && canAttach ? "pl-24!" : "pl-12!",
-								(replyTo || editing) && encryptionEnabled ? "pl-4!" : "pl-12",
+								replyTo || (editing && !encryptionEnabled) ? "pl-12!" : "pl-24",
 								expanded ? "px-4" : canAttach ? "pl-12 pr-24" : "pl-4 pr-24",
 							)}
 						/>

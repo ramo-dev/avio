@@ -33,7 +33,7 @@ export function ChatWorkspace({
 			<ResizablePanel
 				id="chat-list"
 				defaultSize="29%"
-				minSize="380px"
+				// minSize="380px"
 				maxSize="40%"
 				className="min-h-0 overflow-hidden"
 			>

@@ -1,11 +1,11 @@
 import type { Agent } from "stanza";
 import type * as StanzaProtocol from "stanza/protocol";
+import { attachContactEvents } from "#/lib/xmpp/contact-events";
 import { bareJid, jidResource } from "#/lib/xmpp/jid";
 import { createOmemoEventEmitter } from "#/lib/xmpp/omemo-events";
 import { normalizePresence } from "#/lib/xmpp/presence";
 import {
 	mapMessageActions,
-	mapRoster,
 	normalizeGroupMessage,
 	normalizeStanzaMessage,
 	withFallbackAddress,
@@ -131,6 +131,19 @@ export function attachStanzaEvents(
 		});
 	});
 
+	// message:sent fires before the transport write. Only this event reports a
+	// write that actually failed; hibernated stanzas are waiting for resumption
+	// and must not be marked failed.
+	agent.on("stanza:failed", (event) => {
+		if (event.kind !== "message" || !event.stanza.id) return;
+		emit({
+			type: "message-status",
+			id: event.stanza.id,
+			stanzaId: event.stanza.id,
+			status: "failed",
+		});
+	});
+
 	agent.on("receipt", (message) => {
 		emit({
 			type: "message-status",
@@ -158,9 +171,7 @@ export function attachStanzaEvents(
 		});
 	});
 
-	agent.on("roster:update", (event) => {
-		emit({ type: "roster", contacts: mapRoster(event.roster.items ?? []) });
-	});
+	attachContactEvents(agent, emit);
 
 	agent.on("available", (presence) => {
 		if (presence.muc) return;

@@ -6,6 +6,7 @@ export function createInitialState(): XmppState {
 		restorePending: true,
 		account: null,
 		contacts: {},
+		blockedJids: [],
 		presences: {},
 		rooms: {},
 		roomInviteRequests: [],

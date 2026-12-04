@@ -163,6 +163,7 @@ describe("stanza mappers", () => {
 				jid: "bob@example.com",
 				messageId: "m1",
 				body: "Updated",
+				senderJid: "alice@example.com",
 			},
 		]);
 	});

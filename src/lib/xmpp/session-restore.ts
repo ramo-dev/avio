@@ -18,6 +18,7 @@ export async function restoreSavedSession({
 		return;
 	}
 
+	await sessionStore.ready?.();
 	const session = sessionStore.load();
 	const password = sessionStore.loadPassword();
 	if (!session || !password) {
@@ -31,6 +32,8 @@ export async function restoreSavedSession({
 			password,
 			websocketUrl: session.websocketUrl,
 			boshUrl: session.boshUrl,
+			host: session.host,
+			port: session.port,
 			resource: session.resource,
 		});
 	} finally {

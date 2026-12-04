@@ -12,11 +12,13 @@ import {
 	OmemoSessionError,
 	OmemoStorageError,
 } from "#/lib/omemo/errors";
+import { decodePayload, encodePayload } from "#/lib/omemo/payload";
 import type { OmemoKeyStore } from "#/lib/omemo/store";
 import type {
 	OmemoCipherKey,
 	OmemoDecryptedMessage,
 	OmemoEncryptedMessage,
+	OmemoMessageContext,
 } from "#/types/omemo";
 
 const MAX_DEVICE_ID = 0x7fff_ffff;
@@ -156,22 +158,27 @@ export class OmemoMessageCipher {
 		to: string,
 		plaintext: string,
 		deviceIds: number[],
+		context?: OmemoMessageContext,
+		deviceJids?: Map<number, string>,
 	): Promise<OmemoEncryptedMessage> {
 		try {
 			const localDeviceId = await this.localDeviceId();
 			const recipients = normalizeRecipients(deviceIds);
+			const jidFor = (deviceId: number) => deviceJids?.get(deviceId) ?? to;
 
 			for (const deviceId of recipients) {
-				await this.engine.requireTrustedDevice(to, deviceId);
-				await this.engine.ensureSession(to, deviceId);
+				const jid = jidFor(deviceId);
+				await this.engine.requireTrustedDevice(jid, deviceId);
+				await this.engine.ensureSession(jid, deviceId);
 			}
 
-			const content = await encryptContent(plaintext);
+			const content = await encryptContent(encodePayload(plaintext, context));
 			const keys: OmemoCipherKey[] = [];
 			for (const deviceId of recipients) {
-				const result = await this.sessionCipher(to, deviceId).encrypt(
-					content.keyMaterial,
-				);
+				const result = await this.sessionCipher(
+					jidFor(deviceId),
+					deviceId,
+				).encrypt(content.keyMaterial);
 				keys.push({
 					rid: deviceId,
 					preKey: result.type === 3,
@@ -219,11 +226,14 @@ export class OmemoMessageCipher {
 			parsed.iv,
 			parsed.payload,
 		);
+		const payload = decodePayload(plaintext);
 		const trusted = await this.engine.isTrustedDevice(senderJid, envelope.sid);
 		const bundleRefreshed = key.preKey ? await this.refreshBundle() : false;
 
 		return {
-			plaintext,
+			plaintext: payload.body,
+			replyTo: payload.replyTo,
+			editId: payload.editId,
 			senderJid,
 			senderDeviceId: envelope.sid,
 			trusted,

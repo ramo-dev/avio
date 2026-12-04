@@ -20,50 +20,52 @@ export function ChatListHeader({ count }: { count: number }) {
 	const [groupOpen, setGroupOpen] = useState(false);
 
 	return (
-		<header className="flex h-16 shrink-0 items-center gap-0.5 border-b border-border md:px-2 px-3">
+		<header className="flex h-16 shrink-0 items-center gap-0.5 overflow-hidden border-b border-border px-3 md:px-2">
 			<div className="min-w-0 flex-1">
 				<h1 className="truncate text-lg font-semibold tracking-tight">
 					Messages
 				</h1>
-				<p className="text-xs text-muted-foreground">
+				<p className="truncate text-xs text-muted-foreground">
 					{count === 1 ? "1 chat" : `${count} chats`}
 				</p>
 			</div>
 			<div className="md:hidden">
 				<AccountMenu />
 			</div>
-			<NewChatDialog />
-			<AddContactDialog />
-			<NotificationMenu />
-			<DropdownMenu>
-				<DropdownMenuTrigger
-					render={
-						<Button
-							variant="secondary"
-							size="icon"
-							aria-label="Chat list actions"
-						/>
-					}
-				>
-					<RiMore2Line />
-				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end" className="md:min-w-38">
-					<DropdownMenuItem onClick={() => setGroupOpen(true)}>
-						<RiGroupLine />
-						New group chat
-					</DropdownMenuItem>
-					<DropdownMenuSeparator />
-					<DropdownMenuItem onClick={actions.markAllRead}>
-						<RiCheckDoubleLine />
-						Mark all read
-					</DropdownMenuItem>
-				</DropdownMenuContent>
-			</DropdownMenu>
-			<CreateGroupDialog
-				key={groupOpen ? "open" : "closed"}
-				open={groupOpen}
-				onOpenChange={setGroupOpen}
-			/>
+			<div className="hidden shrink-0 items-center gap-0.5 @min-[320px]:flex">
+				<NewChatDialog />
+				<AddContactDialog />
+				<NotificationMenu />
+				<DropdownMenu>
+					<DropdownMenuTrigger
+						render={
+							<Button
+								variant="secondary"
+								size="icon"
+								aria-label="Chat list actions"
+							/>
+						}
+					>
+						<RiMore2Line />
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" className="md:min-w-38">
+						<DropdownMenuItem onClick={() => setGroupOpen(true)}>
+							<RiGroupLine />
+							New group chat
+						</DropdownMenuItem>
+						<DropdownMenuSeparator />
+						<DropdownMenuItem onClick={actions.markAllRead}>
+							<RiCheckDoubleLine />
+							Mark all read
+						</DropdownMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
+				<CreateGroupDialog
+					key={groupOpen ? "open" : "closed"}
+					open={groupOpen}
+					onOpenChange={setGroupOpen}
+				/>
+			</div>
 		</header>
 	);
 }

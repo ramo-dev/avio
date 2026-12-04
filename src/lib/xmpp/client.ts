@@ -1,32 +1,25 @@
 import type { Agent } from "stanza";
 import * as XMPP from "stanza";
 import type * as StanzaProtocol from "stanza/protocol";
-import { reconnectDelay } from "#/lib/xmpp/backoff";
+import { MAX_RECONNECT_ATTEMPTS } from "#/lib/xmpp/backoff";
+import { createClientActions } from "#/lib/xmpp/client-actions";
+import { resolveConnectTransports } from "#/lib/xmpp/connection-resolver";
 import { createXmppError, isXmppError } from "#/lib/xmpp/errors";
 import { bareJid, toAccount } from "#/lib/xmpp/jid";
-import {
-	sendForwardedStanza,
-	sendReactionStanza,
-} from "#/lib/xmpp/message-stanzas";
 import { createMucAdapter } from "#/lib/xmpp/muc-adapter";
 import { createOmemoActions } from "#/lib/xmpp/omemo-actions";
+import { presenceStanza } from "#/lib/xmpp/presence-stanza";
 import { registerMessageExtensions } from "#/lib/xmpp/protocol";
-import { loadRoomPreview as loadRoomPreviewWithClient } from "#/lib/xmpp/room-preview";
+import { createReconnectController } from "#/lib/xmpp/reconnect";
 import { createRosterAdapter } from "#/lib/xmpp/roster-adapter";
 import { attachStanzaEvents } from "#/lib/xmpp/stanza-events";
 import { mapHistory, mapHistoryActions } from "#/lib/xmpp/stanza-mappers";
-import {
-	requestUploadService,
-	requestUploadSlot,
-} from "#/lib/xmpp/upload-adapter";
-import type { ChatMessage } from "#/types/chat";
+import type { XmppAdapter, XmppEvent } from "#/types/store";
 import type {
-	RoomPreviewResult,
-	SendMessageInput,
-	XmppAdapter,
-	XmppEvent,
-} from "#/types/store";
-import type { ChatState, ConnectCredentials, XmppError } from "#/types/xmpp";
+	ConnectCredentials,
+	OwnPresenceShow,
+	XmppError,
+} from "#/types/xmpp";
 
 const CONNECT_TIMEOUT_MS = 30_000;
 const RESOURCE_PREFIX = "avio-web";
@@ -40,14 +33,17 @@ interface PendingConnection {
 function createResourceId(): string {
 	return `${RESOURCE_PREFIX}-${Math.random().toString(36).slice(2, 8)}`;
 }
+
 export function createStanzaAdapter(): XmppAdapter {
 	let client: Agent | null = null;
 	let credentials: ConnectCredentials | null = null;
 	let accountBareJid = "";
 	let manualDisconnect = false;
-	let reconnectAttempts = 0;
-	let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+	let connecting = false;
+	let connectionGeneration = 0;
 	let pending: PendingConnection | null = null;
+	let activeWebsocketUrl: string | null = null;
+	let ownPresence: StanzaProtocol.Presence = {};
 	const listeners = new Set<(event: XmppEvent) => void>();
 	const roster = createRosterAdapter(() => client);
 	const muc = createMucAdapter({
@@ -72,57 +68,79 @@ export function createStanzaAdapter(): XmppAdapter {
 		pending = null;
 	}
 
-	function scheduleReconnect() {
-		if (manualDisconnect || !credentials) return;
-		const attempt = reconnectAttempts;
-		reconnectAttempts += 1;
-		emit({ type: "connection", status: "reconnecting", jid: accountBareJid });
-		reconnectTimer = setTimeout(() => {
-			reconnectTimer = null;
-			if (!credentials || manualDisconnect) return;
-			void connect(credentials).catch(() => undefined);
-		}, reconnectDelay(attempt));
+	const reconnect = createReconnectController({
+		connect: (nextCredentials, retry) => connect(nextCredentials, retry),
+		getCredentials: () => credentials,
+		isConnecting: () => connecting,
+		onReconnecting: () =>
+			emit({ type: "connection", status: "reconnecting", jid: accountBareJid }),
+		onExhausted: () =>
+			failConnection(
+				createXmppError(
+					"connection-failed",
+					undefined,
+					`Could not reconnect after ${MAX_RECONNECT_ATTEMPTS} attempts. Check your connection and try again.`,
+				),
+			),
+	});
+
+	/**
+	 * Terminal failures must never start another socket. Auth and stream errors
+	 * are not transient: retrying them can hammer the server and lock accounts.
+	 */
+	function failConnection(error: XmppError) {
+		manualDisconnect = true;
+		reconnect.stop();
+		credentials = null;
+		clearPending(error);
+		emit({ type: "connection", status: "error", error, jid: accountBareJid });
+		void disconnectClient().catch(() => undefined);
 	}
 
-	function attachEvents(agent: Agent) {
+	function attachEvents(agent: Agent, generation: number) {
+		const isCurrent = () => generation === connectionGeneration;
 		attachStanzaEvents(agent, {
 			emit,
 			getAccountBareJid: () => accountBareJid,
 			getRoomNick: muc.getRoomNick,
 			onSessionStarted: () => {
-				reconnectAttempts = 0;
+				if (!isCurrent()) return;
+				reconnect.reset();
 				clearPending();
+				const sessionAccount = accountBareJid;
 				emit({ type: "connection", status: "connected", jid: accountBareJid });
-				agent.sendPresence();
+				agent.sendPresence(ownPresence);
 				void agent.enableCarbons().catch(() => undefined);
 				void muc.joinBookmarks().catch(() => undefined);
 				void agent
 					.searchHistory({ paging: { max: 50, before: "" } })
 					.then((history) => {
-						const messages = mapHistory(history, accountBareJid);
+						// A superseded session must not replay another account's history.
+						if (!isCurrent() || accountBareJid !== sessionAccount) return;
+						const messages = mapHistory(history, sessionAccount);
 						if (messages.length > 0) emit({ type: "history", messages });
-						for (const event of mapHistoryActions(history, accountBareJid)) {
+						for (const event of mapHistoryActions(history, sessionAccount)) {
 							emit(event);
 						}
 					})
 					.catch(() => undefined);
 			},
 			onAuthFailed: () => {
-				manualDisconnect = true;
-				const error = createXmppError("auth-failed");
-				emit({ type: "connection", status: "error", error });
-				clearPending(error);
+				if (!isCurrent()) return;
+				failConnection(createXmppError("auth-failed"));
 			},
 			onStreamError: (streamError: StanzaProtocol.StreamError) => {
-				const error = createXmppError(
-					"connection-failed",
-					streamError,
-					streamError.text ?? "The XMPP stream failed.",
+				if (!isCurrent()) return;
+				failConnection(
+					createXmppError(
+						"connection-failed",
+						streamError,
+						streamError.text ?? "The XMPP stream failed.",
+					),
 				);
-				emit({ type: "connection", status: "error", error });
-				clearPending(error);
 			},
 			onDisconnected: () => {
+				if (!isCurrent() || reconnect.isStopped()) return;
 				if (manualDisconnect) {
 					emit({ type: "connection", status: "disconnected" });
 					return;
@@ -134,66 +152,115 @@ export function createStanzaAdapter(): XmppAdapter {
 						),
 					);
 				}
-				scheduleReconnect();
+				reconnect.schedule();
 			},
 		});
 	}
-	async function connect(nextCredentials: ConnectCredentials): Promise<void> {
+	async function connect(
+		nextCredentials: ConnectCredentials,
+		isReconnect = false,
+	): Promise<void> {
+		if (connecting) {
+			throw createXmppError(
+				"connection-failed",
+				undefined,
+				"A connection attempt is already in progress.",
+			);
+		}
+
+		connecting = true;
+		const generation = ++connectionGeneration;
+		let retryReconnect = false;
+		if (!isReconnect) reconnect.reset();
 		manualDisconnect = false;
 		credentials = nextCredentials;
 		const account = toAccount(nextCredentials.jid);
 		accountBareJid = account?.bareJid ?? bareJid(nextCredentials.jid);
 
-		await disconnectClient();
-
-		const agent = XMPP.createClient({
-			jid: nextCredentials.jid,
-			password: nextCredentials.password,
-			resource: nextCredentials.resource || createResourceId(),
-			transports: {
-				websocket: nextCredentials.websocketUrl || true,
-				bosh: nextCredentials.boshUrl || true,
-			},
-			useStreamManagement: true,
-			allowResumption: true,
-			sendReceipts: true,
-			chatMarkers: true,
-			timeout: 20,
-			softwareVersion: { name: "Avio", version: __APP_VERSION__ },
-		});
-
-		client = agent;
-		registerMessageExtensions(agent);
-		attachEvents(agent);
-		emit({ type: "connection", status: "connecting", jid: accountBareJid });
-
-		const connected = new Promise<void>((resolve, reject) => {
-			const timer = setTimeout(() => {
-				pending = null;
-				reject(new Error("The XMPP connection timed out."));
-			}, CONNECT_TIMEOUT_MS);
-			pending = { resolve, reject, timer };
-		});
-
 		try {
+			await disconnectClient();
+			if (generation !== connectionGeneration) return;
+
+			const domain =
+				account?.domain ?? bareJid(nextCredentials.jid).split("@")[1] ?? "";
+			const transports = await resolveConnectTransports(
+				nextCredentials,
+				domain,
+			);
+			if (generation !== connectionGeneration) return;
+			if (!transports.websocketUrl && !transports.boshUrl) {
+				throw createXmppError(
+					"connection-failed",
+					undefined,
+					transports.discoveryError ??
+						"No WebSocket or BOSH endpoint was found. Enter the server's WebSocket URL in Connection options.",
+				);
+			}
+			activeWebsocketUrl = transports.websocketUrl ?? null;
+
+			const agent = XMPP.createClient({
+				jid: nextCredentials.jid,
+				password: nextCredentials.password,
+				resource: nextCredentials.resource || createResourceId(),
+				transports: {
+					websocket: transports.websocketUrl ?? false,
+					bosh: transports.websocketUrl ? false : (transports.boshUrl ?? false),
+				},
+				useStreamManagement: true,
+				allowResumption: true,
+				sendReceipts: true,
+				chatMarkers: true,
+				timeout: 20,
+				softwareVersion: { name: "Avio", version: __APP_VERSION__ },
+				jingle: {
+					// Calls are not implemented yet. Do not advertise Jingle and do
+					// not fall back to Stanza's default third-party STUN server.
+					hasRTCPeerConnection: false,
+					advertiseAudio: false,
+					advertiseVideo: false,
+					advertiseFileTransfer: false,
+					iceServers: [],
+					trickleIce: true,
+				},
+			});
+
+			client = agent;
+			registerMessageExtensions(agent);
+			attachEvents(agent, generation);
+			emit({ type: "connection", status: "connecting", jid: accountBareJid });
+
+			const connected = new Promise<void>((resolve, reject) => {
+				const timer = setTimeout(() => {
+					pending = null;
+					reject(new Error("The XMPP connection timed out."));
+				}, CONNECT_TIMEOUT_MS);
+				pending = { resolve, reject, timer };
+			});
+
 			await Promise.resolve(agent.connect());
 			await connected;
 		} catch (error) {
 			clearPending();
-			await disconnectClient();
+			if (generation === connectionGeneration) {
+				await disconnectClient();
+			}
+			if (isReconnect && !reconnect.isStopped()) retryReconnect = true;
 			if (isXmppError(error)) throw error;
 			throw createXmppError(
 				"connection-failed",
 				error,
 				error instanceof Error ? error.message : undefined,
 			);
+		} finally {
+			if (generation === connectionGeneration) {
+				connecting = false;
+				if (retryReconnect) reconnect.schedule();
+			}
 		}
 	}
 	async function disconnectClient() {
-		if (reconnectTimer) {
-			clearTimeout(reconnectTimer);
-			reconnectTimer = null;
-		}
+		reconnect.cancel();
+		activeWebsocketUrl = null;
 		if (!client) return;
 		const current = client;
 		client = null;
@@ -202,91 +269,28 @@ export function createStanzaAdapter(): XmppAdapter {
 	}
 	async function disconnect(): Promise<void> {
 		manualDisconnect = true;
+		reconnect.stop();
+		connecting = false;
+		connectionGeneration += 1;
 		credentials = null;
 		clearPending(new Error("Disconnected."));
 		await disconnectClient();
 		emit({ type: "connection", status: "disconnected" });
 	}
-	async function sendMessage(input: SendMessageInput) {
-		if (!client) throw createXmppError("not-connected");
-		const type = input.type ?? "chat";
-		client.sendMessage({
-			to: input.to,
-			body: input.body,
-			id: input.id,
-			type,
-			receipt:
-				type === "chat" && !input.editId ? { type: "request" } : undefined,
-			marker:
-				type === "chat" && !input.editId ? { type: "markable" } : undefined,
-			reply: input.replyTo,
-			replace: input.editId,
-			links: input.attachments?.map((attachment) => ({
-				url: attachment.url,
-				description: attachment.name,
-			})),
-		});
-	}
-	async function sendReaction(
-		to: string,
-		messageId: string,
-		reactions: string[],
-		roomType?: "chat" | "groupchat",
-	): Promise<void> {
-		if (!client) throw createXmppError("not-connected");
-		sendReactionStanza(client, to, messageId, reactions, roomType);
-	}
-	async function sendDisplayedMarker(
-		to: string,
-		messageId: string,
-	): Promise<void> {
-		if (!client) throw createXmppError("not-connected");
-		client.sendMessage({ to, marker: { id: messageId, type: "displayed" } });
-	}
-	async function forwardMessage(
-		to: string,
-		source: ChatMessage,
-		id?: string,
-	): Promise<void> {
-		if (!client) throw createXmppError("not-connected");
-		sendForwardedStanza(client, to, source, id);
-	}
-	async function sendChatState(to: string, state: ChatState) {
-		if (!client) return;
-		client.sendMessage({ to, type: "chat", chatState: state });
-	}
-	async function loadRoomPreview(jid: string): Promise<RoomPreviewResult> {
-		if (!client) throw createXmppError("not-connected");
-		return loadRoomPreviewWithClient(client, jid, accountBareJid);
+	const actions = createClientActions({
+		getClient: () => client,
+		getAccountBareJid: () => accountBareJid,
+		getActiveWebsocketUrl: () => activeWebsocketUrl,
+		muc,
+		omemo,
+		roster,
+		listeners,
+	});
+
+	function setPresence(show: OwnPresenceShow, status?: string) {
+		ownPresence = presenceStanza(show, status);
+		client?.sendPresence(ownPresence);
 	}
 
-	return {
-		connect,
-		disconnect,
-		sendMessage,
-		...omemo,
-		sendReaction,
-		sendDisplayedMarker,
-		forwardMessage,
-		sendChatState,
-		...roster,
-		createRoom: muc.createRoom,
-		leaveRoom: muc.leaveRoom,
-		inviteToRoom: muc.inviteToRoom,
-		acceptRoomInvite: (jid, reason, invitedBy) =>
-			muc.joinInvitedRoom(jid, reason, invitedBy),
-		declineRoomInvite: async (jid, sender, reason) => {
-			if (!sender) return;
-			muc.declineInvite(jid, sender, reason);
-		},
-		getUploadService: () => requestUploadService(client),
-		getUploadSlot: (serviceJid, request) =>
-			requestUploadSlot(client, serviceJid, request),
-		loadRoomPreview,
-		getRoomMemberJids: muc.getRoomMemberJids,
-		subscribe(listener) {
-			listeners.add(listener);
-			return () => listeners.delete(listener);
-		},
-	};
+	return { connect, disconnect, ...actions, setPresence };
 }

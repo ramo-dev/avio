@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Window permissions for the Avio main window: notifications, clipboard, deep links, and focus restore. No filesystem, shell, or HTTP access.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "notification:default",
+    "clipboard-manager:default",
+    "deep-link:default",
+    "core:window:allow-show",
+    "core:window:allow-unminimize",
+    "core:window:allow-set-focus"
+  ]
+}

@@ -1,8 +1,10 @@
+import { reduceContactEvent } from "#/lib/xmpp/contact-reducers";
 import {
 	createConversation,
 	ensureContact,
 	reduceHistory,
 } from "#/lib/xmpp/conversation-state";
+
 import { bareJid } from "#/lib/xmpp/jid";
 import { reduceEdit, reduceReaction } from "#/lib/xmpp/message-event-reducers";
 import {
@@ -11,6 +13,7 @@ import {
 	hasMessage,
 } from "#/lib/xmpp/messages";
 import { OFFLINE_PRESENCE, pickBestPresence } from "#/lib/xmpp/presence";
+import { resetPresenceEpoch } from "#/lib/xmpp/presence-epoch";
 import {
 	reduceRoom,
 	reduceRoomInviteDeclined,
@@ -34,6 +37,11 @@ export function reduceEvent(state: XmppState, event: XmppEvent): XmppState {
 			return reduceConnection(state, event);
 		case "roster":
 			return reduceRoster(state, event.contacts);
+		case "roster-name":
+		case "roster-remove":
+		case "blocked":
+		case "unblocked":
+			return reduceContactEvent(state, event);
 		case "presence":
 			return reducePresence(state, event.jid, event.presence);
 		case "message":
@@ -106,27 +114,21 @@ export function reduceConnection(
 		event.status === "connected" && state.account
 			? { ...state.account, jid: jid ?? state.account.jid }
 			: state.account;
-	const connectionLost =
-		event.status === "disconnected" || event.status === "error";
-	const contacts = connectionLost
-		? Object.fromEntries(
-				Object.entries(state.contacts).map(([key, contact]) => [
-					key,
-					{ ...contact, presence: OFFLINE_PRESENCE },
-				]),
-			)
-		: state.contacts;
+	const resetPresence =
+		event.status === "disconnected" ||
+		event.status === "error" ||
+		event.status === "reconnecting" ||
+		event.status === "connected";
+	const base = resetPresence ? resetPresenceEpoch(state) : state;
 
 	return {
-		...state,
+		...base,
 		account,
-		contacts,
-		presences: connectionLost ? {} : state.presences,
 		connection: {
 			status: event.status,
 			error:
 				event.error ??
-				(event.status === "connected" ? null : state.connection.error),
+				(event.status === "connected" ? null : base.connection.error),
 			jid,
 		},
 	};

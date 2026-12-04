@@ -1,5 +1,9 @@
 import { createMessageReceiptStore } from "#/lib/storage/message-receipts";
-import { uploadAttachmentWithErrors } from "#/lib/xmpp/attachment-actions";
+import {
+	uploadAttachmentWithErrors,
+	uploadEncryptedAttachmentWithErrors,
+} from "#/lib/xmpp/attachment-actions";
+import { createContactActions } from "#/lib/xmpp/contact-actions";
 import { createConversationActions } from "#/lib/xmpp/conversation-actions";
 import {
 	createXmppError,
@@ -20,6 +24,7 @@ import { applyReceiptContext } from "#/lib/xmpp/receipt-events";
 import { createInitialState, reduceEvent } from "#/lib/xmpp/reducers";
 import { createRoomReactionsKeeper } from "#/lib/xmpp/room-reactions-snapshot";
 import { restoreSavedSession } from "#/lib/xmpp/session-restore";
+import { rosterForSession } from "#/lib/xmpp/session-sync";
 import { hasOutgoingSubscription } from "#/lib/xmpp/subscriptions";
 import type { ChatMessage } from "#/types/chat";
 import type {
@@ -31,6 +36,7 @@ import type {
 	XmppStoreDeps,
 } from "#/types/store";
 import type { ConnectCredentials, XmppError } from "#/types/xmpp";
+
 export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 	let state = createInitialState();
 	const listeners = new Set<() => void>();
@@ -51,6 +57,7 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 	function addMessage(message: ChatMessage) {
 		handleEvent({ type: "message", message });
 	}
+	const getServerCapabilities = () => deps.adapter.getServerCapabilities();
 	async function loadRoomPreview(jid: string): Promise<RoomPreviewResult> {
 		const result = await deps.adapter.loadRoomPreview(jid);
 		if (result.status === "ok" && result.messages.length > 0) {
@@ -149,6 +156,8 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 			jid: account.bareJid,
 			websocketUrl: credentials.websocketUrl,
 			boshUrl: credentials.boshUrl,
+			host: credentials.host,
+			port: credentials.port,
 			resource: credentials.resource,
 		});
 		deps.sessionStore.savePassword(credentials.password);
@@ -168,11 +177,17 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 		try {
 			await deps.adapter.connect({ ...credentials, jid: account.jid });
 			setConnection({ status: "connected", error: null, jid: account.bareJid });
+			const rosterAccount = account.bareJid;
 			void deps.adapter
 				.getRoster()
 				.then((contacts) => {
-					if (contacts.length > 0) handleEvent({ type: "roster", contacts });
+					const roster = rosterForSession(getState(), rosterAccount, contacts);
+					if (roster) handleEvent({ type: "roster", contacts: roster });
 				})
+				.catch(() => undefined);
+			void deps.adapter
+				.getBlockedContacts()
+				.then((jids) => handleEvent({ type: "blocked", jids }))
 				.catch(() => undefined);
 		} catch (error) {
 			const xmppError = isXmppError(error)
@@ -198,8 +213,7 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 	}
 	async function disconnect() {
 		deps.sessionStore.clearPassword();
-		// Reaction snapshots contain room and participant identifiers; they must
-		// not outlive the signed-in session in this tab.
+		// Reaction snapshots must not outlive the signed-in session.
 		reactions.clear();
 		try {
 			await deps.adapter.disconnect();
@@ -247,10 +261,6 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 		}
 	}
 
-	function clearError() {
-		setConnection({ ...state.connection, error: null });
-	}
-
 	return {
 		getState,
 		subscribe,
@@ -258,11 +268,13 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 		restoreSession,
 		disconnect,
 		...outgoing,
+		...createContactActions(deps.adapter, handleEvent, setError),
 		...groups,
 		addMessage,
 		loadRoomPreview,
 		refreshRoomMembers,
 		getOmemoPep: omemo.getOmemoPep,
+		getServerCapabilities,
 		subscribeOmemo: omemo.subscribe,
 		uploadAttachment: (file, onProgress) =>
 			uploadAttachmentWithErrors({
@@ -271,9 +283,17 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 				onProgress,
 				onError: setError,
 			}),
+		uploadEncryptedAttachment: (file, onProgress) =>
+			uploadEncryptedAttachmentWithErrors({
+				uploader: deps.uploader,
+				file,
+				onProgress,
+				onError: setError,
+			}),
 		...conversationActions,
 		addContact,
 		acceptSubscription,
-		clearError,
+		setPresence: (show, status) => deps.adapter.setPresence(show, status),
+		clearError: () => setConnection({ ...state.connection, error: null }),
 	};
 }

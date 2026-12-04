@@ -2,7 +2,6 @@
 	"ignore": {
 		"files": [
 			"src/components/ui/**",
-			"src/lib/highlighter.tsx",
 			".output/**"
 		],
 		"overrides": [

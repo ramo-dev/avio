@@ -46,16 +46,22 @@ export function MessageBubble({
 	position,
 	active,
 	footer,
+	encryption,
 	actions,
 	actionsOpen = false,
+	flush = false,
 	children,
 }: {
 	direction: MessageDirection;
 	position: MessagePosition;
 	active?: boolean;
 	footer?: ReactNode;
+	/** Rendered when a message has no footer, so every bubble shows its state. */
+	encryption?: ReactNode;
 	actions?: ReactNode;
 	actionsOpen?: boolean;
+	/** Media bubbles render edge-to-edge with the footer overlaid. */
+	flush?: boolean;
 	children: ReactNode;
 }) {
 	const align = direction === "outgoing" ? "end" : "start";
@@ -63,6 +69,7 @@ export function MessageBubble({
 		<Bubble
 			align={align}
 			variant={direction === "outgoing" ? "default" : "muted"}
+			className={cn(flush && "w-[min(420px,80%)] max-w-[min(420px,80%)]")}
 		>
 			{actions && (
 				<div
@@ -78,13 +85,22 @@ export function MessageBubble({
 			<BubbleContent
 				className={cn(
 					messageBubbleVariants({ direction, position }),
+					"select-text",
+					flush && "relative w-full overflow-hidden p-0!",
 					active && "ring-2 ring-ring/70 ring-offset-2 ring-offset-background",
 				)}
 			>
-				<div>{children}</div>
-				{footer && (
-					<div className="mt-1 flex items-center justify-end gap-1 text-[11px] leading-none opacity-70">
-						{footer}
+				<div className={cn(flush && "w-full")}>{children}</div>
+				{(footer || encryption) && (
+					<div
+						className={cn(
+							"flex items-center justify-end gap-1 text-[11px] leading-none opacity-70",
+							flush
+								? "absolute right-2 bottom-2 rounded-full bg-black/45 px-2 py-1 text-white opacity-100 backdrop-blur-sm"
+								: "mt-1",
+						)}
+					>
+						{footer ?? encryption}
 					</div>
 				)}
 			</BubbleContent>

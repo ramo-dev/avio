@@ -50,16 +50,6 @@
 			"linter": {
 				"enabled": false
 			}
-		},
-		{
-			"includes": ["src/lib/highlighter.tsx"],
-			"linter": {
-				"rules": {
-					"suspicious": {
-						"noArrayIndexKey": "off"
-					}
-				}
-			}
 		}
 	]
 }

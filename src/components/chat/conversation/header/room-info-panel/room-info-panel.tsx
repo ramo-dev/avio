@@ -122,7 +122,11 @@ export function RoomInfoPanel({ jid }: { jid: string }) {
 					<RiArrowLeftLine className="size-4" />
 					Back to room
 				</Button>
-				<ContactInfoPanel jid={selectedJid} showOmemo={false} />
+				<ContactInfoPanel
+					jid={selectedJid}
+					showOmemo={false}
+					showPreferences={false}
+				/>
 			</div>
 		);
 	}

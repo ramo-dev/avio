@@ -6,6 +6,72 @@ Avio follows [Semantic Versioning](https://semver.org/). Pre-1.0 releases are
 development previews: interfaces, storage formats, and behavior may change
 without a deprecation period.
 
+## [Unreleased]
+
+### Added
+- Per-chat settings in the contact panel: mute notifications, pin, favorite,
+  and archive, stored per account and shared with the chat list.
+- Contact management in the contact panel: rename on the roster, remove the
+  roster entry, and block/unblock with XEP-0191.
+- Presence controls in the account menu: online, away, busy, invisible, and a
+  custom status message, restored on reconnect and restart.
+- "Notify while away" keeps system notifications while your status is away,
+  busy, or invisible.
+- "Close chat with Escape" and a read-receipts switch under Settings → Chats.
+- OMEMO "Blind trust new devices" setting, matching Gajim's opt-in flow for
+  trusting new devices until they are verified.
+- Desktop foundation: single-instance launch, window state restore, tray menu,
+  `xmpp:`/`avio://` deep links, native clipboard fallback, and file logging.
+- Attachments now save through a native OS save dialog on desktop instead of
+  `<a download>` or a webview blob URL.
+- Desktop builds use the OS notification center through Tauri, with native
+  permission requests and click-to-open routing. Browser notification copy and
+  APIs are no longer used in the shell.
+- Desktop builds keep the XMPP password in the OS keychain and migrate any
+  legacy `sessionStorage` copy on first launch. Ad-hoc/unsigned builds skip the
+  keychain so macOS does not show repeated login-keychain prompts.
+- Pull-request CI now runs lint, typecheck, the rule audit, and the unit suite.
+- Media attachments render in their own flush bubble, edge to edge, with the
+  timestamp overlaid on the media.
+- Remote images, video, and audio load automatically. Encrypted media shows a
+  Retry action after an OMEMO unlock.
+
+### Security
+- Notification previews are no longer written to `localStorage`; only routing
+  metadata is persisted, and the store is cleared when the session ends.
+- XEP-0308 corrections are ignored unless they come from the target message's
+  author.
+- Encrypted attachment downloads enforce the size cap while streaming, reject
+  redirects to private hosts, and require HTTPS.
+- XEP-0363 upload slots must use http(s) without credentials; unreachable
+  upload hosts are named in the failure message.
+- Message send failures reported by the transport now mark the message failed
+  instead of leaving it as "sent".
+
+### Fixed
+- App chrome no longer selects as text; message content, inputs, and editable
+  fields remain selectable.
+- The chat list no longer forces a 380px minimum inside a narrower resizable
+  panel. That conflict let the header and its notification button overflow
+  over the conversation; header actions now also hide below 320px and the
+  notification popover closes with the panel.
+- Rail tooltips close when their button opens a dialog or changes the view.
+- Conversation timestamps switch to a date after a week instead of growing
+  into values like "1067d".
+- Avatar initials skip a leading emoji, so names like "🙂 Aleksandra" show
+  "AL" instead of a broken glyph pair.
+- Truncated conversation names expose the full name on hover.
+- Whitespace-only messages are no longer sent from the composer or by
+  pressing Enter.
+- Reconnects reset stale presence, typing, and room occupants.
+- MAM and roster results that resolve after a session was superseded are
+  discarded.
+- Unencrypted attachment messages include the first download URL as a fallback
+  body, so clients that ignore body-less OOB messages still render the file.
+- OMEMO fingerprints show the raw 32-byte Curve25519 identity key as grouped
+  lowercase hex, as XEP-0384 specifies, instead of a SHA-256 digest. They now
+  match Gajim and Conversations. Trust already given to a key is unaffected.
+
 ## [0.1.0-dev.0] - 2026-10-29
 
 ### Added
@@ -81,6 +147,8 @@ without a deprecation period.
 - Read state survives a refresh: delivered/read receipts are stored locally and
   re-applied when MAM replays the conversation. Add a Settings > Chats toggle to
   stop sending read receipts.
+- Replaced browser-specific wording in the desktop UI with client/device
+  wording for notifications, passwords, server capabilities, and OMEMO.
 - "Encrypt new direct chats by default" is now a guided switch: turning it on
   before OMEMO is ready scrolls to setup/unlock and focuses the passphrase, and
   the default is saved only once OMEMO can encrypt.
@@ -99,6 +167,15 @@ without a deprecation period.
   unlock or device verification. Outgoing encrypted carbons from your other
   devices are decrypted and shown in the recipient conversation without
   duplicating the originating device's copy.
+- Encrypted replies and edits now carry their metadata inside the OMEMO
+  payload, so reply references and edit targets are not exposed in cleartext.
+- Added a static Docker image and Compose example. The container runs Avio's
+  Node static server with generated security headers; nginx/TLS/proxying stay
+  outside the app container. See `docs/deployment.md`.
+- Gajim-style onboarding: the connect screen discovers server endpoints
+  (XEP-0156 host-meta with conventional-path probing) and supports optional
+  host/port overrides. Settings gains a Server panel detecting TLS, MUC, XEP-0363
+  upload, MAM, carbons, block list, PEP/vCard, and STUN/TURN (XEP-0215).
 - Reaction tooltips expose tooltip semantics, and the group "Not encrypted"
   badge becomes icon-only on narrow screens so group names fit.
 - README diagrams now show the federation trust boundary and the message/receipt

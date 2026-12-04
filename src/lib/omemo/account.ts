@@ -14,6 +14,7 @@ import { fingerprintIdentityKey } from "#/lib/omemo/fingerprint";
 import { IndexedDbOmemoPersistence } from "#/lib/omemo/indexed-db-persistence";
 import { OmemoMessageCipher } from "#/lib/omemo/message";
 import { passphraseIssue } from "#/lib/omemo/passphrase";
+import { planRecipients } from "#/lib/omemo/recipients";
 import { OmemoKeyStore } from "#/lib/omemo/store";
 import { bareJid } from "#/lib/xmpp/jid";
 import type {
@@ -22,6 +23,7 @@ import type {
 	OmemoDeviceInfo,
 	OmemoEncryptedMessage,
 	OmemoEnvelopePersistence,
+	OmemoMessageContext,
 	OmemoPepClient,
 } from "#/types/omemo";
 
@@ -29,6 +31,8 @@ export interface OmemoAccountOptions {
 	accountJid: string;
 	pep: OmemoPepClient;
 	raw?: OmemoEnvelopePersistence;
+	/** Mirrors Gajim's Blind Trust: auto-trust new devices on first use. */
+	blindTrust?: () => boolean;
 }
 
 /**
@@ -42,6 +46,7 @@ export class OmemoAccount {
 	readonly accountJid: string;
 	private readonly pep: OmemoPepClient;
 	private readonly raw: OmemoEnvelopePersistence;
+	private readonly blindTrust: () => boolean;
 	private encrypted: EncryptedOmemoPersistence | null = null;
 	private store: OmemoKeyStore | null = null;
 	private engine: OmemoEngine | null = null;
@@ -54,12 +59,12 @@ export class OmemoAccount {
 		this.accountJid = bareJid(options.accountJid);
 		this.pep = options.pep;
 		this.raw = options.raw ?? new IndexedDbOmemoPersistence();
+		this.blindTrust = options.blindTrust ?? (() => false);
 	}
 
 	get status(): OmemoAccountStatus {
 		return this.currentStatus;
 	}
-
 	get deviceId(): number | null {
 		return this.currentDeviceId;
 	}
@@ -130,7 +135,11 @@ export class OmemoAccount {
 	 * Trust is enforced by the message cipher, so an unknown device makes the
 	 * whole send fail instead of silently skipping it.
 	 */
-	async encryptFor(to: string, text: string): Promise<OmemoEncryptedMessage> {
+	async encryptFor(
+		to: string,
+		text: string,
+		context?: OmemoMessageContext,
+	): Promise<OmemoEncryptedMessage> {
 		const cipher = this.requireCipher();
 		const localDeviceId = this.currentDeviceId;
 		const target = bareJid(to);
@@ -139,26 +148,28 @@ export class OmemoAccount {
 			this.pep.fetchDeviceList(this.accountJid),
 		]);
 
-		const recipients = new Set<number>();
-		for (const deviceId of peerDevices ?? []) recipients.add(deviceId);
-		for (const deviceId of ownDevices ?? []) {
-			if (deviceId !== localDeviceId) recipients.add(deviceId);
-		}
+		const { deviceIds, deviceJids } = await planRecipients({
+			engine: this.requireEngine(),
+			target,
+			accountJid: this.accountJid,
+			localDeviceId,
+			peerDevices,
+			ownDevices,
+			blindTrust: this.blindTrust(),
+		});
 		if (!peerDevices || peerDevices.length === 0) {
 			throw new OmemoMessageError("no-recipients");
 		}
-		if (recipients.size === 0) throw new OmemoMessageError("no-recipients");
+		if (deviceIds.length === 0) throw new OmemoMessageError("no-recipients");
 
-		return cipher.encryptMessage(target, text, [...recipients]);
+		return cipher.encryptMessage(target, text, deviceIds, context, deviceJids);
 	}
-
 	async decrypt(
 		senderJid: string,
 		envelope: OmemoEncryptedMessage,
 	): Promise<OmemoDecryptedMessage> {
 		return this.requireCipher().decryptMessage(bareJid(senderJid), envelope);
 	}
-
 	/** Lists published devices with fingerprints and local trust state. */
 	async listDevices(jid: string): Promise<OmemoDeviceInfo[]> {
 		return listAccountDevices(this.requireEngine(), this.pep, jid);

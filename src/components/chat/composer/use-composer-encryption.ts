@@ -1,5 +1,4 @@
 import { useCallback, useState } from "react";
-import { toast } from "react-hot-toast";
 import { resolveEncryptionAttention } from "#/lib/omemo/attention";
 import type { OmemoContextValue } from "#/providers/omemo-provider";
 
@@ -7,8 +6,6 @@ interface ComposerEncryptionOptions {
 	jid: string;
 	isDirect: boolean;
 	omemo: OmemoContextValue;
-	stagedCount: number;
-	clearStaged: () => void;
 	setBody: (body: string) => void;
 }
 
@@ -17,8 +14,6 @@ export function useComposerEncryption({
 	jid,
 	isDirect,
 	omemo,
-	stagedCount,
-	clearStaged,
 	setBody,
 }: ComposerEncryptionOptions) {
 	const [fallbackBody, setFallbackBody] = useState<string | null>(null);
@@ -32,14 +27,8 @@ export function useComposerEncryption({
 
 	const toggleEncryption = useCallback(() => {
 		if (!isDirect) return;
-		if (!encryptionEnabled && stagedCount > 0) {
-			clearStaged();
-			toast("Attachments were removed because encryption is on.", {
-				id: "omemo-attachments",
-			});
-		}
 		omemo.setEncryptionEnabled(jid, !encryptionEnabled);
-	}, [clearStaged, encryptionEnabled, isDirect, jid, omemo, stagedCount]);
+	}, [encryptionEnabled, isDirect, jid, omemo]);
 
 	const sendUnencryptedFallback = useCallback(async () => {
 		if (!fallbackBody) return;

@@ -87,6 +87,8 @@ messages.
   server and use Avio like any other messenger.
 
 Self-hosting is a choice here, not a requirement. Avio works the same either way.
+`pnpm build` produces a static SPA in `.output/public` that any HTTPS host or
+reverse proxy can serve; `pnpm serve:static` serves it locally.
 
 For server operators: Avio needs a browser-friendly endpoint (WebSocket or BOSH) and
 your app's origin allowed. When discovery is not configured, the advanced fields take
@@ -132,6 +134,8 @@ A dropped connection is a pause, not an interruption.
 ## Simple by default
 
 - Sign in with your address and password. There is nothing else to configure.
+- Avio discovers your server's connection settings automatically. Manual
+  endpoints are only for unusual setups, with one-click use from discovery.
 - Advanced connection settings exist for servers that need them. Most people never
   open that panel.
 - Enter sends. Shift+Enter starts a new line.
@@ -144,7 +148,7 @@ A dropped connection is a pause, not an interruption.
 
 - Your password is kept only in tab-scoped session storage so a refresh can restore
   the session. It is never written to `localStorage`, and it is cleared on logout and
-  auth failure. The Tauri build will use the OS keychain.
+  auth failure. The desktop build stores it in the OS keychain.
 - Avio remembers your address and connection details on your device, and nothing more.
 - Read receipts and typing indicators can be turned off in Settings > Chats.
 - **End-to-end encryption is experimental.** OMEMO is opt-in per direct

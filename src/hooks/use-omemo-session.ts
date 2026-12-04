@@ -39,6 +39,7 @@ interface OmemoSessionOptions {
 	accountJid: string | null;
 	connectionStatus: ConnectionStatus;
 	rememberUnlock: boolean;
+	blindTrust: boolean;
 }
 
 /** Creates, probes, unlocks, and locks the account-scoped OMEMO session. */
@@ -47,10 +48,12 @@ export function useOmemoSession({
 	accountJid,
 	connectionStatus,
 	rememberUnlock,
+	blindTrust,
 }: OmemoSessionOptions): OmemoSession {
 	const accountRef = useRef<OmemoAccount | null>(null);
 	const unlockKeys = useMemo(() => createOmemoUnlockStore(), []);
 	const remember = useRef(rememberUnlock);
+	const blind = useRef(blindTrust);
 	const previousAccount = useRef<string | null>(null);
 	const [status, setStatus] = useState<OmemoAccountStatus>("disabled");
 	const [deviceId, setDeviceId] = useState<number | null>(null);
@@ -62,11 +65,12 @@ export function useOmemoSession({
 	}, [unlockKeys]);
 
 	useEffect(() => {
+		blind.current = blindTrust;
 		remember.current = rememberUnlock;
 		if (!rememberUnlock && accountJid) {
 			forgetRememberedUnlock(unlockKeys, accountJid);
 		}
-	}, [accountJid, rememberUnlock, unlockKeys]);
+	}, [accountJid, blindTrust, rememberUnlock, unlockKeys]);
 
 	useEffect(() => {
 		const previous = previousAccount.current;
@@ -113,6 +117,7 @@ export function useOmemoSession({
 				const account = new OmemoAccount({
 					accountJid: connectedAccountJid,
 					pep,
+					blindTrust: () => blind.current,
 				});
 				accountRef.current = account;
 				const mode = await account.probe();

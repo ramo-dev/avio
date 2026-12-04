@@ -1,8 +1,4 @@
-import {
-	RiSearchLine,
-	RiShareForward2Line,
-	RiShareForwardLine,
-} from "@remixicon/react";
+import { RiSearchLine, RiShareForwardLine } from "@remixicon/react";
 import { useMemo, useState } from "react";
 import { UserAvatar } from "#/components/common/user-avatar/user-avatar";
 import { Button } from "#/components/ui/button";
@@ -164,7 +160,7 @@ export function MessageForwardAction({
 						/>
 					}
 				>
-					<RiShareForward2Line className="size-3.5" />
+					<RiShareForwardLine className="size-3.5" />
 				</TooltipTrigger>
 				<TooltipContent>Forward message</TooltipContent>
 			</Tooltip>

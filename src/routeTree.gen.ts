@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ConnectRouteImport } from './routes/connect'
+import { Route as DevUiRouteImport } from './routes/dev-ui'
 import { Route as ChatIndexRouteImport } from './routes/chat.index'
 import { Route as ChatJidRouteImport } from './routes/chat.$jid'
 import { Route as ChatGroupRoomRouteImport } from './routes/chat.group.$room'
@@ -29,6 +30,11 @@ const ChatRoute = ChatRouteImport.update({
 const ConnectRoute = ConnectRouteImport.update({
   id: '/connect',
   path: '/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevUiRoute = DevUiRouteImport.update({
+  id: '/dev-ui',
+  path: '/dev-ui',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatIndexRoute = ChatIndexRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/chat': typeof ChatRouteWithChildren
   '/connect': typeof ConnectRoute
+  '/dev-ui': typeof DevUiRoute
   '/chat/$jid': typeof ChatJidRoute
   '/chat/': typeof ChatIndexRoute
   '/chat/group/$room': typeof ChatGroupRoomRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/connect': typeof ConnectRoute
+  '/dev-ui': typeof DevUiRoute
   '/chat/$jid': typeof ChatJidRoute
   '/chat': typeof ChatIndexRoute
   '/chat/group/$room': typeof ChatGroupRoomRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/chat': typeof ChatRouteWithChildren
   '/connect': typeof ConnectRoute
+  '/dev-ui': typeof DevUiRoute
   '/chat/$jid': typeof ChatJidRoute
   '/chat/': typeof ChatIndexRoute
   '/chat/group/$room': typeof ChatGroupRoomRoute
@@ -74,14 +83,22 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/chat' | '/connect' | '/chat/$jid' | '/chat/' | '/chat/group/$room'
+    | '/'
+    | '/chat'
+    | '/connect'
+    | '/dev-ui'
+    | '/chat/$jid'
+    | '/chat/'
+    | '/chat/group/$room'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/connect' | '/chat/$jid' | '/chat' | '/chat/group/$room'
+  to:
+    '/' | '/connect' | '/dev-ui' | '/chat/$jid' | '/chat' | '/chat/group/$room'
   id:
     | '__root__'
     | '/'
     | '/chat'
     | '/connect'
+    | '/dev-ui'
     | '/chat/$jid'
     | '/chat/'
     | '/chat/group/$room'
@@ -91,6 +108,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChatRoute: typeof ChatRouteWithChildren
   ConnectRoute: typeof ConnectRoute
+  DevUiRoute: typeof DevUiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -114,6 +132,13 @@ declare module '@tanstack/react-router' {
       path: '/connect'
       fullPath: '/connect'
       preLoaderRoute: typeof ConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev-ui': {
+      id: '/dev-ui'
+      path: '/dev-ui'
+      fullPath: '/dev-ui'
+      preLoaderRoute: typeof DevUiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chat/': {
@@ -158,6 +183,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChatRoute: ChatRouteWithChildren,
   ConnectRoute: ConnectRoute,
+  DevUiRoute: DevUiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

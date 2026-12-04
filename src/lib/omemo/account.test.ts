@@ -172,7 +172,7 @@ describe("OmemoAccount", { timeout: 60_000 }, () => {
 		const second = await alice.localFingerprint();
 
 		expect(first).toBe(second);
-		expect(first).toMatch(/^[A-F0-9]{8}( [A-F0-9]{8})+$/);
+		expect(first).toMatch(/^[a-f0-9]{8}( [a-f0-9]{8})+$/);
 		expect(first).not.toMatch(/^[A-Za-z0-9+/=]+$/);
 	});
 
@@ -192,6 +192,21 @@ describe("OmemoAccount", { timeout: 60_000 }, () => {
 		expect(decrypted.plaintext).toBe("hello bob");
 		expect(decrypted.senderDeviceId).toBe(aliceDevice);
 		expect(decrypted.trusted).toBe(true);
+	});
+
+	it("blind trusts new devices when enabled", async () => {
+		const server = new PepServer();
+		const raw = new MemoryOmemoEnvelopePersistence();
+		const alice = createAccount(ALICE, server, raw, true);
+		const bob = createAccount(BOB, server, raw);
+		await alice.setup(PASSPHRASE);
+		await bob.setup(PASSPHRASE);
+
+		const envelope = await alice.encryptFor(BOB, "hello");
+
+		expect(envelope.keys.length).toBeGreaterThan(0);
+		const devices = await alice.listDevices(BOB);
+		expect(devices[0]?.trusted).toBe(true);
 	});
 
 	it("blocks encryption until the recipient device is trusted", async () => {
@@ -218,7 +233,7 @@ describe("OmemoAccount", { timeout: 60_000 }, () => {
 		let devices = await alice.listDevices(BOB);
 		expect(devices).toHaveLength(1);
 		expect(devices[0]).toMatchObject({ deviceId: bobDevice, trusted: false });
-		expect(devices[0]?.fingerprint).toMatch(/^[A-F0-9]{8}( [A-F0-9]{8})+$/);
+		expect(devices[0]?.fingerprint).toMatch(/^[a-f0-9]{8}( [a-f0-9]{8})+$/);
 
 		await alice.trustDevice(BOB, bobDevice);
 		devices = await alice.listDevices(BOB);

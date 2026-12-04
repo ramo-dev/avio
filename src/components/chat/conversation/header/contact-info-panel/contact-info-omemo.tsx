@@ -135,7 +135,9 @@ export function ContactInfoOmemo({
 			{status === "ready" && devices.length > 0 && (
 				<p className="border-t border-border px-4 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
 					Compare fingerprints in person or over another trusted channel before
-					trusting a device.
+					trusting a device. Avio currently uses OMEMO 0.3.0, so clients that
+					publish only OMEMO 2 devices may be missing from this list until OMEMO
+					2 support lands.
 				</p>
 			)}
 		</div>

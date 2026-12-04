@@ -1,19 +1,22 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
+import { DEFAULT_CHAT_PREFERENCE } from "#/lib/chat/preferences";
 import {
-	DEFAULT_CHAT_PREFERENCE,
-	loadChatPreferences,
-	saveChatPreferences,
-} from "#/lib/chat/preferences";
+	getChatPreferences,
+	getEmptyChatPreferences,
+	subscribeChatPreferences,
+	updateChatPreference,
+} from "#/lib/chat/preferences-store";
 import type { ChatPreference } from "#/types/chat-ui";
 
 export function useChatPreferences(accountJid: string | null) {
-	const [preferences, setPreferences] = useState(() =>
-		loadChatPreferences(accountJid),
+	const preferences = useSyncExternalStore(
+		useCallback(
+			(listener: () => void) => subscribeChatPreferences(accountJid, listener),
+			[accountJid],
+		),
+		useCallback(() => getChatPreferences(accountJid), [accountJid]),
+		getEmptyChatPreferences,
 	);
-
-	useEffect(() => {
-		saveChatPreferences(accountJid, preferences);
-	}, [accountJid, preferences]);
 
 	const getPreference = useCallback(
 		(jid: string): ChatPreference =>
@@ -23,15 +26,9 @@ export function useChatPreferences(accountJid: string | null) {
 
 	const updatePreference = useCallback(
 		(jid: string, patch: Partial<ChatPreference>) => {
-			setPreferences((current) => ({
-				...current,
-				[jid]: {
-					...(current[jid] ?? DEFAULT_CHAT_PREFERENCE),
-					...patch,
-				},
-			}));
+			updateChatPreference(accountJid, jid, patch);
 		},
-		[],
+		[accountJid],
 	);
 
 	return { getPreference, updatePreference };

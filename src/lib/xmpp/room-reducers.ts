@@ -7,8 +7,13 @@ export function reduceRoom(state: XmppState, room: RoomState): XmppState {
 		state.conversations[room.jid] ??
 		createConversation(room.jid, "group", room.name);
 	const previous = state.rooms[room.jid];
+	// A rejoin emits membership "joining" with an empty occupant map. Preserve
+	// occupants only for non-join room updates; otherwise departures during an
+	// outage would stay visible forever.
 	const occupants =
-		previous && Object.keys(room.occupants).length === 0
+		previous &&
+		room.membership !== "joining" &&
+		Object.keys(room.occupants).length === 0
 			? previous.occupants
 			: room.occupants;
 	const invites =

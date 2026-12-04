@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	appendMessage,
+	applyMessageEdit,
 	applyMessageStatus,
 	groupMessages,
 	normalizeMessage,
@@ -135,6 +136,55 @@ describe("message helpers", () => {
 			applyMessageStatus(messages, "delivered", { stanzaId: "stanza-1" })[0]
 				.status,
 		).toBe("delivered");
+	});
+
+	it("applies an edit only from the message author", () => {
+		const messages = [message({ body: "Original" })];
+
+		const spoofed = applyMessageEdit(
+			messages,
+			"m1",
+			"Spoofed",
+			"mallory@example.com",
+		);
+		expect(spoofed[0].body).toBe("Original");
+
+		const authored = applyMessageEdit(
+			messages,
+			"m1",
+			"Updated",
+			"bob@example.com/other",
+		);
+		expect(authored[0].body).toBe("Updated");
+		expect(authored[0].edited).toBe(true);
+	});
+
+	it("matches group edits by occupant nick", () => {
+		const messages = [
+			message({
+				conversationJid: "room@conference.example.com",
+				from: "room@conference.example.com/bob",
+				senderNick: "bob",
+				body: "Original",
+			}),
+		];
+
+		expect(
+			applyMessageEdit(
+				messages,
+				"m1",
+				"Spoofed",
+				"room@conference.example.com/mallory",
+			)[0].body,
+		).toBe("Original");
+		expect(
+			applyMessageEdit(
+				messages,
+				"m1",
+				"Updated",
+				"room@conference.example.com/bob",
+			)[0].body,
+		).toBe("Updated");
 	});
 
 	it("groups consecutive messages within the window", () => {

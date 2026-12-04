@@ -14,6 +14,9 @@ export type PresenceShow =
 	| "xa"
 	| "offline";
 
+/** Presence this client broadcasts; "invisible" sends unavailable. */
+export type OwnPresenceShow = "online" | "away" | "busy" | "invisible";
+
 export interface PresenceState {
 	show: PresenceShow;
 	status?: string;
@@ -34,6 +37,10 @@ export interface ConnectCredentials {
 	password: string;
 	websocketUrl?: string;
 	boshUrl?: string;
+	/** Manual endpoint host, Gajim-style; used for WebSocket probing. */
+	host?: string;
+	/** Manual endpoint port, Gajim-style; used for WebSocket probing. */
+	port?: number;
 	resource?: string;
 }
 

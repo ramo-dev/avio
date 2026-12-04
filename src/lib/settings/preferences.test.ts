@@ -63,7 +63,27 @@ describe("settings preferences", () => {
 		expect(settings.security).toEqual({
 			defaultEncryption: "none",
 			rememberOmemoUnlock: false,
+			blindTrust: false,
 		});
+	});
+
+	it("normalizes presence and away notifications", () => {
+		const settings = normalizeSettings({
+			presence: { show: "busy", status: "  In a meeting  " },
+			notifications: { whenAway: true },
+		});
+
+		expect(settings.presence).toEqual({
+			show: "busy",
+			status: "In a meeting",
+		});
+		expect(settings.notifications.whenAway).toBe(true);
+
+		const invalid = normalizeSettings({
+			presence: { show: "invisible-ish", status: 42 },
+		});
+		expect(invalid.presence).toEqual({ show: "online", status: "" });
+		expect(invalid.notifications.whenAway).toBe(false);
 	});
 
 	it("migrates the legacy sound keys once", () => {

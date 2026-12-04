@@ -141,7 +141,7 @@ export function SettingsOmemoCard() {
 				<InfoTooltip label="Passphrase and session details" side="bottom">
 					The passphrase is never stored.{" "}
 					{security.rememberOmemoUnlock
-						? "This browser keeps a non-exportable key until you lock, log out, or the session auto-locks."
+						? "This device keeps a non-exportable key until you lock, log out, or the session auto-locks."
 						: "Losing it locks this device's OMEMO keys."}
 				</InfoTooltip>
 			</div>

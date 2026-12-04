@@ -12,13 +12,28 @@ function storageKey(accountJid: string | null): string {
 	return `${STORAGE_PREFIX}:${accountJid ?? "guest"}`;
 }
 
+/** Message previews are in-memory only; persisted records are metadata. */
+function withoutBodies(items: StoredNotification[]): StoredNotification[] {
+	return items.map(({ body: _body, ...metadata }) => metadata);
+}
+
 function read(accountJid: string | null): StoredNotification[] {
 	if (typeof window === "undefined") return EMPTY;
 	try {
 		const raw = window.localStorage.getItem(storageKey(accountJid));
 		if (!raw) return EMPTY;
 		const parsed: unknown = JSON.parse(raw);
-		return isNotificationList(parsed) ? parsed : EMPTY;
+		if (!isNotificationList(parsed)) return EMPTY;
+		const cleaned = withoutBodies(parsed);
+		// Strip bodies left behind by earlier builds so old previews do not
+		// remain on disk after this version loads.
+		if (JSON.stringify(cleaned) !== raw) {
+			window.localStorage.setItem(
+				storageKey(accountJid),
+				JSON.stringify(cleaned),
+			);
+		}
+		return cleaned;
 	} catch {
 		return EMPTY;
 	}
@@ -27,7 +42,10 @@ function read(accountJid: string | null): StoredNotification[] {
 function write(accountJid: string | null, next: StoredNotification[]) {
 	if (typeof window === "undefined") return;
 	try {
-		window.localStorage.setItem(storageKey(accountJid), JSON.stringify(next));
+		window.localStorage.setItem(
+			storageKey(accountJid),
+			JSON.stringify(withoutBodies(next)),
+		);
 	} catch {
 		// Quota/private-browsing failures keep the in-memory copy.
 	}
@@ -129,7 +147,8 @@ function isNotificationList(value: unknown): value is StoredNotification[] {
 				typeof (item as StoredNotification).id === "string" &&
 				typeof (item as StoredNotification).jid === "string" &&
 				typeof (item as StoredNotification).name === "string" &&
-				typeof (item as StoredNotification).body === "string" &&
+				((item as StoredNotification).body === undefined ||
+					typeof (item as StoredNotification).body === "string") &&
 				typeof (item as StoredNotification).timestamp === "number" &&
 				typeof (item as StoredNotification).read === "boolean",
 		)

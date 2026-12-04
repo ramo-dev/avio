@@ -47,6 +47,10 @@ export function createLazyAdapter(): XmppAdapter {
 			const adapter = await ensure();
 			await adapter.sendReaction(to, messageId, reactions, roomType);
 		},
+		async getServerCapabilities() {
+			const adapter = await ensure();
+			return adapter.getServerCapabilities();
+		},
 		async sendDisplayedMarker(to, messageId) {
 			const adapter = await ensure();
 			await adapter.sendDisplayedMarker(to, messageId);
@@ -58,6 +62,9 @@ export function createLazyAdapter(): XmppAdapter {
 		async sendChatState(to, state) {
 			const adapter = await ensure();
 			await adapter.sendChatState(to, state);
+		},
+		setPresence(show, status) {
+			void ensure().then((adapter) => adapter.setPresence(show, status));
 		},
 		async getRoster() {
 			const adapter = await ensure();
@@ -113,6 +120,26 @@ export function createLazyAdapter(): XmppAdapter {
 		async acceptSubscription(jid) {
 			const adapter = await ensure();
 			await adapter.acceptSubscription(jid);
+		},
+		async renameContact(jid, name) {
+			const adapter = await ensure();
+			await adapter.renameContact(jid, name);
+		},
+		async removeContact(jid) {
+			const adapter = await ensure();
+			await adapter.removeContact(jid);
+		},
+		async blockContact(jid) {
+			const adapter = await ensure();
+			await adapter.blockContact(jid);
+		},
+		async unblockContact(jid) {
+			const adapter = await ensure();
+			await adapter.unblockContact(jid);
+		},
+		async getBlockedContacts() {
+			const adapter = await ensure();
+			return adapter.getBlockedContacts();
 		},
 		subscribe(listener) {
 			listeners.add(listener);
