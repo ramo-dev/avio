@@ -15,6 +15,7 @@ import type {
 	RoomState,
 } from "#/types/chat";
 import type { OmemoEncryptedMessage, OmemoPepClient } from "#/types/omemo";
+import type { Profile } from "#/types/profile";
 import type { ServerCapabilities } from "#/types/server-capabilities";
 import type {
 	MessageReceiptStore,
@@ -137,6 +138,8 @@ export interface XmppAdapter {
 	): Promise<UploadSlot>;
 	addContact(jid: string): Promise<void>;
 	acceptSubscription(jid: string): Promise<void>;
+	getProfile(): Promise<Profile>;
+	saveProfile(profile: Profile): Promise<void>;
 	renameContact(jid: string, name: string): Promise<void>;
 	removeContact(jid: string): Promise<void>;
 	blockContact(jid: string): Promise<void>;
@@ -207,6 +210,8 @@ export interface XmppStore {
 	): void;
 	addContact(jid: string): Promise<void>;
 	acceptSubscription(jid: string): Promise<void>;
+	getProfile(): Promise<Profile>;
+	saveProfile(profile: Profile): Promise<void>;
 	renameContact(jid: string, name: string): Promise<void>;
 	removeContact(jid: string): Promise<void>;
 	blockContact(jid: string): Promise<void>;

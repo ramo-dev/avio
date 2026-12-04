@@ -10,6 +10,10 @@ export function createContactActions(
 	setError: (error: XmppError) => void,
 ) {
 	return {
+		getProfile: () => adapter.getProfile(),
+		saveProfile: (profile: Parameters<typeof adapter.saveProfile>[0]) =>
+			adapter.saveProfile(profile),
+
 		async renameContact(jid: string, name: string) {
 			const contactJid = bareJid(jid);
 			const trimmed = name.trim();

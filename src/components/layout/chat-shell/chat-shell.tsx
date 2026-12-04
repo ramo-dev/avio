@@ -1,11 +1,13 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import { CallOverlay } from "#/components/call/call-overlay/call-overlay";
 import { IconRail } from "#/components/layout/icon-rail/icon-rail";
 import { RightSidebarCard } from "#/components/layout/right-sidebar/right-sidebar-card/right-sidebar-card";
 import { RightSidebarDrawer } from "#/components/layout/right-sidebar/right-sidebar-drawer/right-sidebar-drawer";
 import { SettingsHost } from "#/components/settings/settings-host/settings-host";
 import { useDeepLinks } from "#/hooks/use-deep-links";
 import { useMediaQuery } from "#/hooks/use-media-query";
+import { CallProvider } from "#/providers/call-provider";
 import {
 	RightSidebarProvider,
 	useRightSidebar,
@@ -22,10 +24,12 @@ export function ChatShell({
 	useDeepLinks();
 	return (
 		<SettingsProvider>
-			<RightSidebarProvider>
-				<ChatShellFrame showRail={showRail}>{children}</ChatShellFrame>
-				<SettingsHost />
-			</RightSidebarProvider>
+			<CallProvider>
+				<RightSidebarProvider>
+					<ChatShellFrame showRail={showRail}>{children}</ChatShellFrame>
+					<SettingsHost />
+				</RightSidebarProvider>
+			</CallProvider>
 		</SettingsProvider>
 	);
 }
@@ -67,6 +71,7 @@ function ChatShellFrame({
 				{desktopSidebar ? <RightSidebarCard /> : null}
 			</div>
 			{!desktopSidebar ? <RightSidebarDrawer /> : null}
+			<CallOverlay />
 		</div>
 	);
 }

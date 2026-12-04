@@ -2,8 +2,10 @@ import {
 	RiDeleteBin6Line,
 	RiFileCopyLine,
 	RiMore2Line,
+	RiPhoneLine,
 	RiSearchLine,
 	RiUserLine,
+	RiVideoLine,
 } from "@remixicon/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -31,7 +33,10 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
+import { useSettings } from "#/hooks/use-settings";
 import { useXmppActions } from "#/hooks/xmpp/use-xmpp";
+import { displayJidName } from "#/lib/xmpp/jid";
+import { useCall } from "#/providers/call-provider";
 import type { ConversationKind } from "#/types/chat";
 
 export function HeaderActions({
@@ -49,6 +54,9 @@ export function HeaderActions({
 }) {
 	const actions = useXmppActions();
 	const navigate = useNavigate();
+	const { calls } = useSettings();
+	const { startCall } = useCall();
+	const name = displayJidName(jid);
 	const [clearOpen, setClearOpen] = useState(false);
 
 	async function copyJid() {
@@ -68,6 +76,40 @@ export function HeaderActions({
 
 	return (
 		<>
+			{calls.ui && kind === "direct" && (
+				<>
+					<Tooltip>
+						<TooltipTrigger
+							render={
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									onClick={() => startCall(jid, name, "audio")}
+									aria-label="Start audio call"
+								/>
+							}
+						>
+							<RiPhoneLine />
+						</TooltipTrigger>
+						<TooltipContent>Audio call</TooltipContent>
+					</Tooltip>
+					<Tooltip>
+						<TooltipTrigger
+							render={
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									onClick={() => startCall(jid, name, "video")}
+									aria-label="Start video call"
+								/>
+							}
+						>
+							<RiVideoLine />
+						</TooltipTrigger>
+						<TooltipContent>Video call</TooltipContent>
+					</Tooltip>
+				</>
+			)}
 			<Tooltip>
 				<TooltipTrigger
 					render={

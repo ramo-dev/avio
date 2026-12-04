@@ -105,7 +105,7 @@ export function SettingsOmemoPreferences() {
 			/>
 			<SettingRow
 				title="Remember unlock on this device"
-				description="Refresh can unlock without the passphrase. The key is non-exportable, cleared by Lock or logout, and expires after 24 hours."
+				description="Keeps OMEMO unlocked for up to 24 hours on this device. Without it, OMEMO locks after 10 minutes of inactivity. The key is non-exportable and cleared by Lock or logout."
 				control={
 					<Switch
 						aria-label="Remember OMEMO unlock on this device"

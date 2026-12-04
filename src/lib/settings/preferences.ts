@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
 		closeWithEscape: false,
 	},
 	notifications: { enabled: false, previews: true, whenAway: false },
+	calls: { ui: false },
 	presence: { show: "online", status: "" },
 	security: {
 		defaultEncryption: "none",
@@ -117,6 +118,7 @@ export function normalizeSettings(value: unknown): Settings {
 	const sounds = asRecord(root?.sounds);
 	const chats = asRecord(root?.chats);
 	const notifications = asRecord(root?.notifications);
+	const calls = asRecord(root?.calls);
 	const presence = asRecord(root?.presence);
 	const security = asRecord(root?.security);
 
@@ -160,6 +162,9 @@ export function normalizeSettings(value: unknown): Settings {
 				notifications?.whenAway,
 				DEFAULT_SETTINGS.notifications.whenAway,
 			),
+		},
+		calls: {
+			ui: asBoolean(calls?.ui, DEFAULT_SETTINGS.calls.ui),
 		},
 		presence: {
 			show: asOwnPresenceShow(presence?.show),

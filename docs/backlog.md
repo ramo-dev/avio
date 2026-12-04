@@ -29,7 +29,13 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
 - **Settings parity with Gajim** — link previews and group sync thresholds are
   not implemented features yet. Add the setting only alongside real behavior,
   not as an inert row.
-- **Avatar metadata (XEP-0084 / XEP-0153)** — fetch and cache avatars instead of initials.
+- **Avatar metadata (XEP-0084 / XEP-0153)** — the signed-in profile can
+  publish a vCard photo, but presence does not advertise the photo hash yet
+  and contact avatars still fall back to initials. Add hash presence plus
+  data/metadata fetching and caching for contacts.
+- **Call signaling** — the call layout and controls exist behind a setting.
+  Add Jingle session negotiation, ICE/TURN settings, native microphone and
+  camera permissions, and a `getUserMedia` loopback spike before real calls.
 
 ## Rooms and calls
 

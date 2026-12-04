@@ -121,6 +121,14 @@ export function createLazyAdapter(): XmppAdapter {
 			const adapter = await ensure();
 			await adapter.acceptSubscription(jid);
 		},
+		async getProfile() {
+			const adapter = await ensure();
+			return adapter.getProfile();
+		},
+		async saveProfile(profile) {
+			const adapter = await ensure();
+			await adapter.saveProfile(profile);
+		},
 		async renameContact(jid, name) {
 			const adapter = await ensure();
 			await adapter.renameContact(jid, name);

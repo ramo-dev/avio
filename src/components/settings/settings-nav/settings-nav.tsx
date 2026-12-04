@@ -1,15 +1,19 @@
 import {
 	RiChat3Line,
 	RiNotification3Line,
+	RiPhoneLine,
 	RiServerLine,
 	RiShieldCheckLine,
 	RiSunLine,
+	RiUserLine,
 	RiVolumeUpLine,
 } from "@remixicon/react";
 import { Button } from "#/components/ui/button";
 import { cn } from "#/lib/utils";
 
 export type SettingsSectionId =
+	| "profile"
+	| "calls"
 	| "appearance"
 	| "sounds"
 	| "chats"
@@ -22,10 +26,12 @@ const SECTIONS: Array<{
 	label: string;
 	icon: typeof RiSunLine;
 }> = [
+	{ id: "profile", label: "Profile", icon: RiUserLine },
 	{ id: "appearance", label: "Appearance", icon: RiSunLine },
 	{ id: "sounds", label: "Sounds", icon: RiVolumeUpLine },
 	{ id: "chats", label: "Chats", icon: RiChat3Line },
 	{ id: "notifications", label: "Notifications", icon: RiNotification3Line },
+	{ id: "calls", label: "Calls", icon: RiPhoneLine },
 	{ id: "security", label: "Security", icon: RiShieldCheckLine },
 	{ id: "server", label: "Server", icon: RiServerLine },
 ];

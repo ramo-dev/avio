@@ -23,6 +23,7 @@ import {
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
+import { useAvatar } from "#/hooks/use-avatar";
 import { useSettings } from "#/hooks/use-settings";
 import { useXmppActions, useXmppState } from "#/hooks/xmpp/use-xmpp";
 import { setPresenceShow } from "#/lib/settings/status-preferences";
@@ -45,6 +46,7 @@ export function AccountMenu({ onOpen }: { onOpen?: () => void }) {
 	const [statusOpen, setStatusOpen] = useState(false);
 	const jid = state.account?.bareJid ?? state.connection.jid ?? "";
 	const name = displayJidName(jid);
+	const avatar = useAvatar(jid || null);
 
 	return (
 		<>
@@ -63,7 +65,7 @@ export function AccountMenu({ onOpen }: { onOpen?: () => void }) {
 						/>
 					}
 				>
-					<UserAvatar jid={jid} name={name} size="lg" />
+					<UserAvatar jid={jid} name={name} src={avatar} size="lg" />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-60">
 					<DropdownMenuGroup>

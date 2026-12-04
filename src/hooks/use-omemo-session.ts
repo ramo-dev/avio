@@ -95,12 +95,12 @@ export function useOmemoSession({
 		setDeviceId(null);
 		setFingerprint(null);
 		setError(null);
-		toast("OMEMO locked after 10 minutes of inactivity.", {
-			id: "omemo-auto-lock",
-		});
 	}, [unlockKeys]);
 
-	const resetIdle = useOmemoIdleLock(status === "ready", handleAutoLock);
+	const resetIdle = useOmemoIdleLock(
+		status === "ready" && !rememberUnlock,
+		handleAutoLock,
+	);
 
 	useEffect(() => {
 		if (!accountJid || connectionStatus !== "connected") {

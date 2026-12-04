@@ -11,6 +11,7 @@ import { createXmppError } from "./errors";
 import { sendForwardedStanza, sendReactionStanza } from "./message-stanzas";
 import type { createMucAdapter } from "./muc-adapter";
 import type { createOmemoActions } from "./omemo-actions";
+import { profileFromVCard, vCardFromProfile } from "./profile";
 import { loadRoomPreview as loadRoomPreviewWithClient } from "./room-preview";
 import type { createRosterAdapter } from "./roster-adapter";
 import { detectServerCapabilities } from "./server-capabilities";
@@ -71,6 +72,15 @@ export function createClientActions({
 		sendChatStateStanza(requireClient(), to, state);
 	}
 
+	async function getProfile() {
+		const vcard = await requireClient().getVCard(getAccountBareJid());
+		return profileFromVCard(vcard);
+	}
+
+	async function saveProfile(profile: Parameters<typeof vCardFromProfile>[0]) {
+		await requireClient().publishVCard(vCardFromProfile(profile));
+	}
+
 	async function loadRoomPreview(jid: string) {
 		return loadRoomPreviewWithClient(requireClient(), jid, getAccountBareJid());
 	}
@@ -94,6 +104,8 @@ export function createClientActions({
 		sendDisplayedMarker,
 		forwardMessage,
 		sendChatState,
+		getProfile,
+		saveProfile,
 		...roster,
 		createRoom: muc.createRoom,
 		leaveRoom: muc.leaveRoom,

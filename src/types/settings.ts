@@ -26,6 +26,11 @@ export interface NotificationSettings {
 	whenAway: boolean;
 }
 
+export interface CallSettings {
+	/** Show the call layout preview. Signaling is not implemented yet. */
+	ui: boolean;
+}
+
 export interface PresenceSettings {
 	show: OwnPresenceShow;
 	status: string;
@@ -46,6 +51,7 @@ export interface Settings {
 	sounds: SoundSettings;
 	chats: ChatSettings;
 	notifications: NotificationSettings;
+	calls: CallSettings;
 	presence: PresenceSettings;
 	security: SecuritySettings;
 }

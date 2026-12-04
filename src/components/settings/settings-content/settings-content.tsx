@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { SettingsAppearance } from "#/components/settings/settings-appearance/settings-appearance";
+import { SettingsCalls } from "#/components/settings/settings-calls/settings-calls";
 import { SettingsChats } from "#/components/settings/settings-chats/settings-chats";
 import {
 	SettingsNav,
 	type SettingsSectionId,
 } from "#/components/settings/settings-nav/settings-nav";
 import { SettingsNotifications } from "#/components/settings/settings-notifications/settings-notifications";
+import { SettingsProfile } from "#/components/settings/settings-profile/settings-profile";
 import { SettingsSecurity } from "#/components/settings/settings-security/settings-security";
 import { SettingsServer } from "#/components/settings/settings-server/settings-server";
 import { SettingsSounds } from "#/components/settings/settings-sounds/settings-sounds";
@@ -27,9 +29,11 @@ export function SettingsContent() {
 			<SettingsNav value={section} onChange={setSection} />
 			<ScrollArea className="min-h-0 flex-1 rounded-xl border border-input">
 				<div className="p-3 md:p-6">
+					{section === "profile" && <SettingsProfile />}
 					{section === "appearance" && <SettingsAppearance />}
 					{section === "sounds" && <SettingsSounds />}
 					{section === "chats" && <SettingsChats />}
+					{section === "calls" && <SettingsCalls />}
 					{section === "notifications" && <SettingsNotifications />}
 					{section === "security" && (
 						<SettingsSecurity
