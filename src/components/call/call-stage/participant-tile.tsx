@@ -62,7 +62,11 @@ export function ParticipantTile({
 	style?: CSSProperties;
 }) {
 	const videoRef = useRef<HTMLVideoElement>(null);
-	const showVideo = participant.cameraOn !== false && Boolean(stream);
+	const audioRef = useRef<HTMLAudioElement>(null);
+	const hasVideo = (stream?.getVideoTracks().length ?? 0) > 0;
+	const hasAudio = (stream?.getAudioTracks().length ?? 0) > 0;
+	const showVideo = participant.cameraOn !== false && hasVideo;
+	const playRemoteAudio = !mirrored && hasAudio && !showVideo;
 	const detectedSpeaking = useSpeaking(stream, {
 		muted: participant.muted,
 		enabled: participant.speaking === undefined,
@@ -72,9 +76,14 @@ export function ParticipantTile({
 
 	useEffect(() => {
 		const video = videoRef.current;
-		if (!video || !stream || !showVideo) return;
-		if (video.srcObject !== stream) video.srcObject = stream;
-	}, [stream, showVideo]);
+		if (video && stream && showVideo && video.srcObject !== stream) {
+			video.srcObject = stream;
+		}
+		const audio = audioRef.current;
+		if (audio && stream && playRemoteAudio && audio.srcObject !== stream) {
+			audio.srcObject = stream;
+		}
+	}, [playRemoteAudio, stream, showVideo]);
 
 	const classes = cn(
 		"relative block overflow-hidden rounded-2xl border p-0 text-left backdrop-blur-xl transition-[border-color,box-shadow] duration-150",
@@ -119,6 +128,12 @@ export function ParticipantTile({
 						)}
 					/>
 				</div>
+			)}
+
+			{playRemoteAudio && (
+				<audio ref={audioRef} autoPlay className="hidden">
+					<track kind="captions" />
+				</audio>
 			)}
 
 			{focused && (

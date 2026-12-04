@@ -37,6 +37,13 @@ without a deprecation period.
   desktop and below it in portrait, remembers its size, and never overlaps the
   video. Minimizing or expanding a call crossfades between the stage and the
   mini bar, with reduced-motion fallbacks.
+- One-to-one calls now negotiate over Jingle: local capture is sent to the
+  selected resource, remote audio and video attach to the participant tiles,
+  and accept, decline, end, mute, and camera controls drive the live session.
+  TURN is configured through `VITE_TURN_*` build settings. Group calls remain a
+  layout preview.
+- Added a local coturn compose profile under `dev/turn/` for deterministic
+  WebRTC testing on restrictive networks.
 - Call timeline rows persist per account and device, then merge back into the
   transcript after a refresh or a later login. Deleting a conversation clears
   its local call history as well.

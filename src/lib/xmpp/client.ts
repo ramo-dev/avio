@@ -1,11 +1,14 @@
+import "webrtc-adapter";
 import type { Agent } from "stanza";
 import * as XMPP from "stanza";
 import type * as StanzaProtocol from "stanza/protocol";
+import { callJingleConfig } from "#/config/calls";
 import { MAX_RECONNECT_ATTEMPTS } from "#/lib/xmpp/backoff";
 import { createClientActions } from "#/lib/xmpp/client-actions";
 import { resolveConnectTransports } from "#/lib/xmpp/connection-resolver";
 import { createXmppError, isXmppError } from "#/lib/xmpp/errors";
 import { bareJid, toAccount } from "#/lib/xmpp/jid";
+import { createJingleClient } from "#/lib/xmpp/jingle-client";
 import { createMucAdapter } from "#/lib/xmpp/muc-adapter";
 import { createOmemoActions } from "#/lib/xmpp/omemo-actions";
 import { presenceStanza } from "#/lib/xmpp/presence-stanza";
@@ -30,9 +33,8 @@ interface PendingConnection {
 	timer: ReturnType<typeof setTimeout>;
 }
 
-function createResourceId(): string {
-	return `${RESOURCE_PREFIX}-${Math.random().toString(36).slice(2, 8)}`;
-}
+const createResourceId = () =>
+	`${RESOURCE_PREFIX}-${Math.random().toString(36).slice(2, 8)}`;
 
 export function createStanzaAdapter(): XmppAdapter {
 	let client: Agent | null = null;
@@ -45,6 +47,7 @@ export function createStanzaAdapter(): XmppAdapter {
 	let activeWebsocketUrl: string | null = null;
 	let ownPresence: StanzaProtocol.Presence = {};
 	const listeners = new Set<(event: XmppEvent) => void>();
+	const jingle = createJingleClient(() => client);
 	const roster = createRosterAdapter(() => client);
 	const muc = createMucAdapter({
 		getClient: () => client,
@@ -105,6 +108,7 @@ export function createStanzaAdapter(): XmppAdapter {
 			getRoomNick: muc.getRoomNick,
 			onSessionStarted: () => {
 				if (!isCurrent()) return;
+				jingle.attach(agent);
 				reconnect.reset();
 				clearPending();
 				const sessionAccount = accountBareJid;
@@ -212,16 +216,7 @@ export function createStanzaAdapter(): XmppAdapter {
 				chatMarkers: true,
 				timeout: 20,
 				softwareVersion: { name: "Avio", version: __APP_VERSION__ },
-				jingle: {
-					// Calls are not implemented yet. Do not advertise Jingle and do
-					// not fall back to Stanza's default third-party STUN server.
-					hasRTCPeerConnection: false,
-					advertiseAudio: false,
-					advertiseVideo: false,
-					advertiseFileTransfer: false,
-					iceServers: [],
-					trickleIce: true,
-				},
+				jingle: callJingleConfig,
 			});
 
 			client = agent;
@@ -264,6 +259,7 @@ export function createStanzaAdapter(): XmppAdapter {
 		if (!client) return;
 		const current = client;
 		client = null;
+		current.jingle?.endAllSessions("gone", true);
 		current.removeAllListeners();
 		await Promise.resolve(current.disconnect());
 	}
@@ -292,5 +288,11 @@ export function createStanzaAdapter(): XmppAdapter {
 		client?.sendPresence(ownPresence);
 	}
 
-	return { connect, disconnect, ...actions, setPresence };
+	return {
+		connect,
+		disconnect,
+		...actions,
+		setPresence,
+		...jingle,
+	};
 }

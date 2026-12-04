@@ -25,8 +25,8 @@ import { createInitialState, reduceEvent } from "#/lib/xmpp/reducers";
 import { createRoomReactionsKeeper } from "#/lib/xmpp/room-reactions-snapshot";
 import { restoreSavedSession } from "#/lib/xmpp/session-restore";
 import { rosterForSession } from "#/lib/xmpp/session-sync";
+import { createLocalActions } from "#/lib/xmpp/store-actions";
 import { hasOutgoingSubscription } from "#/lib/xmpp/subscriptions";
-import type { ChatMessage } from "#/types/chat";
 import type {
 	ConnectionState,
 	RoomPreviewResult,
@@ -52,11 +52,6 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 
 	const omemo = createOmemoStoreBridge(deps.adapter, handleEvent);
 	const getState = () => state;
-	const addMessage = (message: ChatMessage) =>
-		handleEvent({ type: "message", message });
-	const addHistory = (messages: ChatMessage[]) => {
-		if (messages.length) handleEvent({ type: "history", messages });
-	};
 	async function loadRoomPreview(jid: string): Promise<RoomPreviewResult> {
 		const result = await deps.adapter.loadRoomPreview(jid);
 		if (result.status === "ok" && result.messages.length > 0) {
@@ -269,8 +264,7 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 		...outgoing,
 		...createContactActions(deps.adapter, handleEvent, setError),
 		...groups,
-		addMessage,
-		addHistory,
+		...createLocalActions(deps.adapter, handleEvent),
 		loadRoomPreview,
 		refreshRoomMembers,
 		getOmemoPep: omemo.getOmemoPep,

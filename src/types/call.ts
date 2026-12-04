@@ -4,6 +4,33 @@ export type CallDirection = "incoming" | "outgoing";
 
 export type CallStatus = "incoming" | "ringing" | "connecting" | "active";
 
+export type CallSignalEvent =
+	| {
+			type: "incoming";
+			sid: string;
+			peer: string;
+			kind: CallKind;
+			/** Tracks can arrive before the session-initiate finishes processing. */
+			stream?: MediaStream | null;
+	  }
+	| {
+			type: "accepted";
+			sid: string;
+			peer: string;
+	  }
+	| {
+			type: "terminated";
+			sid: string;
+			peer: string;
+			reason?: string;
+	  }
+	| {
+			type: "remote-stream";
+			sid: string;
+			peer: string;
+			stream: MediaStream | null;
+	  };
+
 export interface CallParticipant {
 	jid: string;
 	name: string;
@@ -24,6 +51,8 @@ export interface CallSession {
 	kind: CallKind;
 	direction: CallDirection;
 	status: CallStatus;
+	/** Local UI preview; never opens a Jingle session. */
+	preview?: boolean;
 	muted: boolean;
 	cameraOn: boolean;
 	minimized: boolean;

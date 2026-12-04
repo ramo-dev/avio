@@ -142,9 +142,11 @@ export function CallOverlay() {
 										<TooltipContent>{mediaError}</TooltipContent>
 									</Tooltip>
 								)}
-								<p className="hidden rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/40 backdrop-blur-xl lg:block">
-									Layout preview — signaling is not connected yet.
-								</p>
+								{session.preview && (
+									<p className="hidden rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/40 backdrop-blur-xl lg:block">
+										Layout preview — signaling is not connected yet.
+									</p>
+								)}
 							</div>
 						</header>
 
@@ -186,19 +188,21 @@ export function CallOverlay() {
 									>
 										{session.muted ? <RiMicOffLine /> : <RiMicLine />}
 									</CallControl>
-									<CallControl
-										label={
-											session.cameraOn
-												? "Turn camera off"
-												: session.kind === "video"
-													? "Turn camera on"
-													: "Switch to video"
-										}
-										active={session.cameraOn}
-										onClick={toggleCamera}
-									>
-										{session.cameraOn ? <RiVideoOnLine /> : <RiVideoOffLine />}
-									</CallControl>
+									{(session.preview || session.kind === "video") && (
+										<CallControl
+											label={
+												session.cameraOn ? "Turn camera off" : "Turn camera on"
+											}
+											active={session.cameraOn}
+											onClick={toggleCamera}
+										>
+											{session.cameraOn ? (
+												<RiVideoOnLine />
+											) : (
+												<RiVideoOffLine />
+											)}
+										</CallControl>
+									)}
 									<CallControl
 										label="Toggle chat"
 										active={chatOpen}
@@ -268,7 +272,9 @@ export function CallOverlay() {
 									</p>
 									<p>Microphone: {session.muted ? "muted" : "on"}</p>
 									<p className="text-white/40">
-										Signaling and remote media are not connected in this build.
+										{session.preview
+											? "Signaling and remote media are not connected in this build."
+											: "Peer-to-peer Jingle session with DTLS-SRTP media."}
 									</p>
 								</div>
 							</div>

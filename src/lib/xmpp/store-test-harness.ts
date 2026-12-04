@@ -101,6 +101,11 @@ export function createStoreHarness(
 			messages: [],
 		})),
 		getRoomMemberJids: vi.fn(async () => []),
+		startJingleCall: vi.fn(async () => "sid"),
+		acceptJingleCall: vi.fn(async () => undefined),
+		declineJingleCall: vi.fn(),
+		endJingleCall: vi.fn(),
+		subscribeCallEvents: vi.fn(() => () => undefined),
 		subscribe: (next) => {
 			listener = next;
 			return () => {

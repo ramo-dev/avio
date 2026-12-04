@@ -1,4 +1,5 @@
 import type { UploadService, UploadSlot } from "#/types/attachment";
+import type { CallSignalEvent } from "#/types/call";
 import type { XmppAdapter, XmppEvent } from "#/types/store";
 
 export function createLazyAdapter(): XmppAdapter {
@@ -6,6 +7,11 @@ export function createLazyAdapter(): XmppAdapter {
 	let pending: Promise<XmppAdapter> | null = null;
 	const listeners = new Set<(event: XmppEvent) => void>();
 	const unsubscribers = new Map<(event: XmppEvent) => void, () => void>();
+	const callListeners = new Set<(event: CallSignalEvent) => void>();
+	const callUnsubscribers = new Map<
+		(event: CallSignalEvent) => void,
+		() => void
+	>();
 
 	async function ensure(): Promise<XmppAdapter> {
 		if (inner) return inner;
@@ -14,6 +20,9 @@ export function createLazyAdapter(): XmppAdapter {
 			inner = adapter;
 			for (const listener of listeners) {
 				unsubscribers.set(listener, adapter.subscribe(listener));
+			}
+			for (const listener of callListeners) {
+				callUnsubscribers.set(listener, adapter.subscribeCallEvents(listener));
 			}
 			return adapter;
 		});
@@ -148,6 +157,31 @@ export function createLazyAdapter(): XmppAdapter {
 		async getBlockedContacts() {
 			const adapter = await ensure();
 			return adapter.getBlockedContacts();
+		},
+		async startJingleCall(to, stream) {
+			const adapter = await ensure();
+			return adapter.startJingleCall(to, stream);
+		},
+		async acceptJingleCall(sid, stream) {
+			const adapter = await ensure();
+			await adapter.acceptJingleCall(sid, stream);
+		},
+		declineJingleCall(sid) {
+			void ensure().then((adapter) => adapter.declineJingleCall(sid));
+		},
+		endJingleCall(sid) {
+			void ensure().then((adapter) => adapter.endJingleCall(sid));
+		},
+		subscribeCallEvents(listener) {
+			callListeners.add(listener);
+			if (inner) {
+				callUnsubscribers.set(listener, inner.subscribeCallEvents(listener));
+			}
+			return () => {
+				callListeners.delete(listener);
+				callUnsubscribers.get(listener)?.();
+				callUnsubscribers.delete(listener);
+			};
 		},
 		subscribe(listener) {
 			listeners.add(listener);

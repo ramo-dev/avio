@@ -1,0 +1,23 @@
+services:
+  turn:
+    image: coturn/coturn:4.6.3
+    container_name: avio-turn
+    restart: unless-stopped
+    ports:
+      - "3478:3478/tcp"
+      - "3478:3478/udp"
+      - "50000-50040:50000-50040/udp"
+      - "50000-50040:50000-50040/tcp"
+    command:
+      - -n
+      - --log-file=stdout
+      - --lt-cred-mech
+      - --fingerprint
+      - --user=${TURN_USER:-avio}:${TURN_PASSWORD:-avio-turn}
+      - --realm=${TURN_REALM:-avio.local}
+      - --external-ip=${HOST_IP:?Set HOST_IP to the host LAN address}
+      - --min-port=50000
+      - --max-port=50040
+      - --no-tls
+      - --no-dtls
+      - --no-cli

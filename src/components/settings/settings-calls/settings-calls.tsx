@@ -59,7 +59,7 @@ const SAMPLE_EVENTS: CallEvent[] = [
 export function SettingsCalls() {
 	const { calls } = useSettings();
 	const state = useXmppState();
-	const { previewIncoming, startCall, startGroupCall } = useCall();
+	const { previewIncoming, previewOutgoing, startGroupCall } = useCall();
 	const { setOpen: closeSettings } = useSettingsDialog();
 	const selfJid = state.account?.bareJid;
 	const peer =
@@ -76,11 +76,11 @@ export function SettingsCalls() {
 		<div className="flex flex-col gap-8">
 			<SettingsSection
 				title="Calls"
-				description="Audio and video calls are not connected yet. This toggle exposes the call layout and state previews."
+				description="Direct calls negotiate over Jingle. Group calls still use the layout preview. Media needs STUN/TURN on restrictive networks."
 			>
 				<SettingRow
 					title="Show call layout (experimental)"
-					description="Adds call buttons to direct chats and opens the call screen. Media, signaling, and permissions are not implemented."
+					description="Adds call buttons to direct chats. Audio and video use Jingle; group calls open the layout preview."
 					control={
 						<Switch
 							aria-label="Show call layout"
@@ -112,7 +112,7 @@ export function SettingsCalls() {
 							className="gap-1.5"
 							onClick={() => {
 								closeSettings(false);
-								startCall(peerJid, peerName, "audio");
+								previewOutgoing(peerJid, peerName, "audio");
 							}}
 						>
 							<RiPhoneLine className="size-4" />

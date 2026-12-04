@@ -66,8 +66,11 @@ Updates are immutable. Selectors in `lib/xmpp/selectors.ts` derive sidebar summa
 
 ## Tauri readiness
 
-- `lib/xmpp` has no DOM dependency.
+- `lib/xmpp` stays free of direct DOM APIs. The browser-only Jingle bridge uses
+  stanza's media sessions and is loaded only when the client connects.
 - Storage is behind `SessionStore`; `createSessionStore` selects the OS-keychain adapter in the desktop shell and the sessionStorage adapter on the web.
 - XEP-0454 media encryption is behind `MediaCipher` (`src/lib/omemo/media-cipher.ts`). The web build installs WebCrypto; the native build can install a Rust implementation and move fetch/decrypt/save into the shell so plaintext file bytes never enter the webview.
-- `webrtc-adapter` is installed but not imported until Jingle/WebRTC work starts.
+- `webrtc-adapter` is imported before stanza so Safari and WKWebView get the
+  supported `RTCPeerConnection` surface. Jingle acknowledges live audio/video
+  and negotiates DTLS-SRTP media.
 - The app must remain compatible with a static/SPA build before packaging.

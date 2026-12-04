@@ -71,8 +71,8 @@ End-to-end encryption for direct chats is opt-in per conversation and protected 
 ### 5. A real desktop app
 The same client wrapped in Tauri v2, using your system webview. It adds a native window, tray menu, OS notifications, `xmpp:`/`avio://` deep links, native save dialogs, and keychain-backed password storage, with no bundled browser and no second account.
 
-### 6. Experimental call layout
-A full call UI exists behind Settings: participant gallery, minimized bar, incoming/outgoing/ended states, in-call chat, and local camera and microphone capture with a device test. Signaling is not connected yet, so this is a call layout and device-capture preview, not working XMPP calls. Group call signaling is not implemented.
+### 6. Direct audio and video calls
+One-to-one calls negotiate over Jingle and WebRTC. Remote audio and video attach to the participant gallery, with mute, camera, minimize, in-call chat, and local call history. A TURN relay can be configured at build time for restrictive networks. Group calls still use the experimental layout preview; group signaling and an SFU are not implemented.
 
 ---
 
@@ -128,6 +128,9 @@ Avio-hosted web version.
 - Point Avio at any standards-compliant XMPP server, such as Prosody or
   ejabberd, exposing WebSocket (`wss://`) or BOSH (`https://`).
 - Allow the app's origin on the server, and use a valid TLS certificate.
+- For calls across NATs, configure a TURN service with `VITE_TURN_URL`,
+  `VITE_TURN_USERNAME`, and `VITE_TURN_CREDENTIAL`. See
+  [`dev/turn/README.md`](dev/turn/README.md) for a local relay.
 
 The same static build is the Tauri frontend and the browser development harness.
 For server setup, discovery, CSP, and troubleshooting, see
@@ -154,6 +157,9 @@ see [`dev/xmpp/README.md`](dev/xmpp/README.md).
 - **No Avio server sees your traffic.** Messages travel from your device to your
   server, then federate directly to the recipient's server. Your history lives
   under your server's rules.
+- **Call media is WebRTC.** Jingle negotiates DTLS-SRTP media directly between
+  peers. When a TURN relay is configured, it forwards encrypted media but
+  cannot read it.
 - **Strict transport.** Browsers and the desktop webview can only use `wss://` or
   `https://`; production endpoints must be TLS. A generated Content Security
   Policy restricts what the app may load and connect to.
@@ -174,6 +180,7 @@ src/
 src-tauri/      Tauri v2 desktop shell (Rust)
 docs/           architecture, connections, security, backlog
 dev/xmpp/       local Prosody container for development and tests
+dev/turn/       local coturn relay for WebRTC development
 ```
 
 Data flows one way: stanza events are normalized by `lib/xmpp` adapters, applied to the store, and read by components through selectors and hooks. Components never import stanza types.

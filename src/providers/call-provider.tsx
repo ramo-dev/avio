@@ -7,12 +7,16 @@ import {
 	useMemo,
 	useState,
 } from "react";
+import { useCallControls } from "#/hooks/use-call-controls";
+import { useCallEnd } from "#/hooks/use-call-end";
+import { useCallHistory } from "#/hooks/use-call-history";
 import { useCallMedia } from "#/hooks/use-call-media";
+import { useCallOutcome } from "#/hooks/use-call-outcome";
+import { useCallSignaling } from "#/hooks/use-call-signaling";
 import { useXmppActions, useXmppState } from "#/hooks/xmpp/use-xmpp";
-import { callHistoryMessages } from "#/lib/call/history";
-import { appendCallHistory, loadCallHistory } from "#/lib/storage/call-history";
+import { callTargetJid } from "#/lib/call/target";
+import { displayJidName } from "#/lib/xmpp/jid";
 import type {
-	CallEvent,
 	CallKind,
 	CallParticipant,
 	CallSession,
@@ -29,6 +33,7 @@ export interface CallContextValue {
 		participants: CallParticipant[],
 	): void;
 	previewIncoming(peerJid: string, peerName: string, kind?: CallKind): void;
+	previewOutgoing(peerJid: string, peerName: string, kind?: CallKind): void;
 	acceptCall(): void;
 	declineCall(): void;
 	endCall(): void;
@@ -50,8 +55,20 @@ export function CallProvider({ children }: { children: ReactNode }) {
 	const state = useXmppState();
 	const actions = useXmppActions();
 	const [call, setCall] = useState<CallSession | null>(null);
+	const accountJid = state.account?.bareJid ?? null;
+	const connectionStatus = state.connection.status;
+	const record = useCallHistory(accountJid, connectionStatus, actions);
+
+	const captureActive = Boolean(
+		call &&
+			(call.preview
+				? call.status === "active"
+				: call.direction === "outgoing" ||
+					call.status === "connecting" ||
+					call.status === "active"),
+	);
 	const media = useCallMedia({
-		active: call?.status === "active",
+		active: captureActive,
 		kind: call?.kind ?? "audio",
 		callId: call?.id ?? null,
 	});
@@ -65,6 +82,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 			direction: "incoming" | "outgoing",
 			group = false,
 			participants: CallParticipant[] = [],
+			preview = false,
 		) => {
 			const roster =
 				group || participants.length > 0
@@ -79,6 +97,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 				kind,
 				direction,
 				status,
+				preview,
 				muted: false,
 				cameraOn: kind === "video",
 				minimized: false,
@@ -109,13 +128,38 @@ export function CallProvider({ children }: { children: ReactNode }) {
 				"outgoing",
 				true,
 				participants,
+				true,
 			),
 		[startedPeer],
 	);
 
 	const previewIncoming = useCallback(
 		(peerJid: string, peerName: string, kind: CallKind = "video") =>
-			startedPeer(peerJid, peerName, kind, "incoming", "incoming"),
+			startedPeer(
+				peerJid,
+				peerName,
+				kind,
+				"incoming",
+				"incoming",
+				false,
+				[],
+				true,
+			),
+		[startedPeer],
+	);
+
+	const previewOutgoing = useCallback(
+		(peerJid: string, peerName: string, kind: CallKind = "audio") =>
+			startedPeer(
+				peerJid,
+				peerName,
+				kind,
+				"ringing",
+				"outgoing",
+				false,
+				[],
+				true,
+			),
 		[startedPeer],
 	);
 
@@ -127,103 +171,57 @@ export function CallProvider({ children }: { children: ReactNode }) {
 		);
 	}, []);
 
-	const record = useCallback(
-		(session: CallSession, callEvent: CallEvent) => {
-			const account = state.account?.bareJid;
-			if (!account) return;
-			const outgoing = session.direction === "outgoing";
-			const id = newId();
-			const timestamp = Date.now();
-			actions.addMessage({
-				id,
-				conversationJid: session.peerJid,
-				from: outgoing ? account : session.peerJid,
-				to: outgoing ? session.peerJid : account,
-				body: "",
-				timestamp,
-				direction: session.direction,
-				status: "delivered",
-				call: callEvent,
-			});
-			appendCallHistory(account, {
-				id,
-				conversationJid: session.peerJid,
-				timestamp,
-				event: callEvent,
-				group: session.group,
-			});
+	const resolvePeerName = useCallback(
+		(jid: string) => {
+			const contact = state.contacts[jid];
+			const conversation = state.conversations[jid];
+			return displayJidName(jid, contact?.name ?? conversation?.title);
 		},
-		[actions, state.account?.bareJid],
+		[state.contacts, state.conversations],
 	);
 
-	const accountJid = state.account?.bareJid ?? null;
-	const connectionStatus = state.connection.status;
-	useEffect(() => {
-		if (!accountJid || connectionStatus !== "connected") return;
-		const entries = loadCallHistory(accountJid);
-		if (entries.length === 0) return;
-		actions.addHistory(callHistoryMessages(accountJid, entries));
-	}, [accountJid, actions, connectionStatus]);
-
-	const finish = useCallback(
-		(status: CallEvent["status"]) => {
-			if (!call) return;
-			const durationSeconds = call.startedAt
-				? Math.max(0, Math.round((Date.now() - call.startedAt) / 1000))
-				: undefined;
-			record(call, { direction: call.direction, status, durationSeconds });
-			setCall(null);
-		},
-		[call, record],
+	const resolveCallTarget = useCallback(
+		(jid: string) => callTargetJid(jid, state.presences[jid]),
+		[state.presences],
 	);
 
-	const endCall = useCallback(() => {
-		if (!call) return;
-		const answered = call.status === "active" || call.startedAt !== null;
-		const durationSeconds = call.startedAt
-			? Math.max(0, Math.round((Date.now() - call.startedAt) / 1000))
-			: undefined;
-		record(call, {
-			direction: call.direction,
-			status: answered ? "ended" : "missed",
-			durationSeconds,
-		});
-		setCall(null);
-	}, [call, record]);
+	const { finishRemote, startFailed } = useCallOutcome({
+		call,
+		setCall,
+		connectionStatus,
+		record,
+	});
 
-	const declineCall = useCallback(() => finish("declined"), [finish]);
+	const { endSignaling, declineSignaling } = useCallSignaling({
+		call,
+		setCall,
+		localStream: media.localStream,
+		actions,
+		resolvePeerName,
+		resolveCallTarget,
+		onTerminated: finishRemote,
+		onStartFailed: startFailed,
+	});
 
-	const minimize = useCallback(() => {
-		setCall((current) => (current ? { ...current, minimized: true } : current));
-	}, []);
+	const { endCall, declineCall } = useCallEnd({
+		call,
+		setCall,
+		record,
+		endSignaling,
+		declineSignaling,
+	});
 
-	const expand = useCallback(() => {
-		setCall((current) =>
-			current ? { ...current, minimized: false } : current,
-		);
-	}, []);
-
-	const toggleMute = useCallback(() => {
-		if (!call) return;
-		media.setAudioEnabled(call.muted);
-		setCall({ ...call, muted: !call.muted });
-	}, [call, media]);
-
-	const toggleCamera = useCallback(() => {
-		if (!call) return;
-		const cameraOn = !call.cameraOn;
-		media.setVideoEnabled(cameraOn);
-		setCall({
-			...call,
-			cameraOn,
-			kind: cameraOn ? "video" : call.kind,
-		});
-	}, [call, media]);
+	const { minimize, expand, toggleMute, toggleCamera } = useCallControls({
+		call,
+		setCall,
+		media,
+	});
 
 	// Layout preview: outgoing calls that are not wired to signaling still
 	// progress through ringing → connecting → active so every state is visible.
 	useEffect(() => {
-		if (call?.direction !== "outgoing" || call.status !== "ringing") return;
+		if (call?.preview !== true) return;
+		if (call.direction !== "outgoing" || call.status !== "ringing") return;
 		const timer = setTimeout(() => {
 			setCall((current) =>
 				current?.status === "ringing"
@@ -232,10 +230,10 @@ export function CallProvider({ children }: { children: ReactNode }) {
 			);
 		}, 1500);
 		return () => clearTimeout(timer);
-	}, [call?.direction, call?.status]);
+	}, [call?.direction, call?.preview, call?.status]);
 
 	useEffect(() => {
-		if (call?.status !== "connecting") return;
+		if (call?.preview !== true || call.status !== "connecting") return;
 		const timer = setTimeout(() => {
 			setCall((current) =>
 				current?.status === "connecting"
@@ -244,7 +242,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 			);
 		}, 700);
 		return () => clearTimeout(timer);
-	}, [call?.status]);
+	}, [call?.preview, call?.status]);
 
 	const value = useMemo(
 		() => ({
@@ -252,6 +250,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 			startCall,
 			startGroupCall,
 			previewIncoming,
+			previewOutgoing,
 			acceptCall,
 			declineCall,
 			endCall,
@@ -270,6 +269,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 			expand,
 			minimize,
 			previewIncoming,
+			previewOutgoing,
 			startCall,
 			startGroupCall,
 			toggleCamera,

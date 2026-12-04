@@ -36,13 +36,12 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
 - **Call signaling** — the call layout, minimized bar, and timeline states
   exist behind a setting. Call events persist locally per account and are
   restored on reconnect; syncing them across devices needs a server archive
-  or a custom pubsub schema. Add Jingle session negotiation, ICE/TURN
-  settings, and native microphone and camera permissions. Local capture now drives the active call UI;
-  confirm it works in the packaged WKWebView before building signaling
-  around it. Group calls currently use a participant-tile layout seeded from
-  room occupants; `CallParticipant.stream` is ready for remote tracks and the
-  speaking ring already analyses any attached track, but Jingle signaling has
-  to deliver those tracks before the grid shows other people's feeds.
+  or a custom pubsub schema. One-to-one Jingle audio/video negotiation is
+  wired, including remote tracks, accept/decline/end, mute, and camera. Still
+  needed: production TURN provisioning with short-lived credentials, call
+  timeouts/reconnect handling, remote mute/camera state, and group signaling.
+  Group calls currently use a participant-tile layout seeded from room
+  occupants; an SFU or mesh is required before group media can connect.
 
 ## Rooms and calls
 

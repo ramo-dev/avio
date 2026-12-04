@@ -5,6 +5,7 @@ import type {
 	UploadService,
 	UploadSlot,
 } from "#/types/attachment";
+import type { CallSignalEvent } from "#/types/call";
 import type {
 	ChatMessage,
 	Contact,
@@ -151,6 +152,11 @@ export interface XmppAdapter {
 	loadRoomPreview(jid: string): Promise<RoomPreviewResult>;
 	getServerCapabilities(): Promise<ServerCapabilities>;
 	getRoomMemberJids(jid: string): Promise<string[]>;
+	startJingleCall(to: string, stream: MediaStream): Promise<string>;
+	acceptJingleCall(sid: string, stream: MediaStream): Promise<void>;
+	declineJingleCall(sid: string): void;
+	endJingleCall(sid: string): void;
+	subscribeCallEvents(listener: (event: CallSignalEvent) => void): () => void;
 	subscribe(listener: (event: XmppEvent) => void): () => void;
 }
 
@@ -177,6 +183,11 @@ export interface XmppStore {
 	addMessage(message: ChatMessage): void;
 	/** Merges locally persisted messages without changing unread counters. */
 	addHistory(messages: ChatMessage[]): void;
+	startJingleCall(to: string, stream: MediaStream): Promise<string>;
+	acceptJingleCall(sid: string, stream: MediaStream): Promise<void>;
+	declineJingleCall(sid: string): void;
+	endJingleCall(sid: string): void;
+	subscribeCallEvents(listener: (event: CallSignalEvent) => void): () => void;
 	getOmemoPep(): Promise<OmemoPepClient>;
 	loadRoomPreview(jid: string): Promise<RoomPreviewResult>;
 	getServerCapabilities(): Promise<ServerCapabilities>;
