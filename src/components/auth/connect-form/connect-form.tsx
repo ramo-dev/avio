@@ -7,10 +7,16 @@ import {
 	type ConnectOptionsValue,
 } from "#/components/auth/connect-options/connect-options";
 import { Button } from "#/components/ui/button";
+import { Checkbox } from "#/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { useXmppActions, useXmppState } from "#/hooks/xmpp/use-xmpp";
+import { isDesktopShell } from "#/lib/platform/desktop-shell";
+import {
+	rememberPasswordEnabled,
+	setRememberPassword,
+} from "#/lib/storage/remember-password";
 import { createSessionStore } from "#/lib/storage/session";
 import { isValidAccountJid } from "#/lib/xmpp/jid";
 
@@ -29,6 +35,7 @@ export function ConnectForm() {
 	const [sessionStore] = useState(() => createSessionStore());
 	const [jid, setJid] = useState("");
 	const [password, setPassword] = useState("");
+	const [remember, setRemember] = useState(rememberPasswordEnabled);
 	const [options, setOptions] = useState(EMPTY_OPTIONS);
 
 	useEffect(() => {
@@ -78,6 +85,7 @@ export function ConnectForm() {
 		}
 
 		const parsedPort = Number.parseInt(options.port, 10);
+		setRememberPassword(remember);
 		actions.clearError();
 
 		void actions.connect({
@@ -123,6 +131,20 @@ export function ConnectForm() {
 						required
 					/>
 				</Field>
+				{isDesktopShell() && (
+					<label
+						htmlFor="remember-password"
+						className="flex items-center gap-2 text-sm text-muted-foreground"
+					>
+						<Checkbox
+							id="remember-password"
+							checked={remember}
+							disabled={connecting}
+							onCheckedChange={(checked) => setRemember(checked === true)}
+						/>
+						Remember password on this device
+					</label>
+				)}
 			</FieldGroup>
 
 			<ConnectOptions

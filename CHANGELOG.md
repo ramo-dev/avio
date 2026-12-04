@@ -55,6 +55,9 @@ without a deprecation period.
   instead of leaving it as "sent".
 
 ### Changed
+- Desktop password saving is now opt-in with "Remember password on this
+  device" on the connect screen, so unsigned builds no longer trigger a
+  keychain prompt unless asked.
 - "Remember unlock" now keeps OMEMO usable for its 24-hour lifetime and
   disables the 10-minute idle lock; without it, OMEMO still locks after
   10 minutes.

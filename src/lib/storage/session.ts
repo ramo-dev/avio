@@ -1,5 +1,6 @@
 import { isDesktopShell } from "#/lib/platform/desktop-shell";
 import { createDesktopSessionStore } from "#/lib/storage/desktop-session";
+import { rememberPasswordEnabled } from "#/lib/storage/remember-password";
 import type { StoredSession } from "#/types/storage";
 import type { SessionStore } from "#/types/store";
 
@@ -106,7 +107,9 @@ export function createWebSessionStore(): SessionStore {
 /** Picks the OS keychain on desktop and tab-scoped storage on the web. */
 export function createSessionStore(): SessionStore {
 	const base = createWebSessionStore();
-	return isDesktopShell() ? createDesktopSessionStore(base) : base;
+	return isDesktopShell()
+		? createDesktopSessionStore(base, undefined, rememberPasswordEnabled)
+		: base;
 }
 
 export function createMemorySessionStore(

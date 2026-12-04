@@ -11,6 +11,7 @@ import type { SessionStore } from "#/types/store";
 export function createDesktopSessionStore(
 	base: SessionStore,
 	keychain: Keychain = desktopKeychain,
+	rememberPassword: () => boolean = () => true,
 ): SessionStore {
 	let password: string | null = null;
 	let persistedPassword: string | null = null;
@@ -32,6 +33,10 @@ export function createDesktopSessionStore(
 	}
 
 	async function ensureAvailable(): Promise<boolean> {
+		if (!rememberPassword()) {
+			keychainState = "unavailable";
+			return false;
+		}
 		if (keychainState !== "unknown") return keychainState === "available";
 		const available = await keychain.available().catch(() => false);
 		keychainState = available ? "available" : "unavailable";
