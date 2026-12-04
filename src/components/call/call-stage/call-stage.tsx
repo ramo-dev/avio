@@ -1,7 +1,21 @@
-import { GroupStage } from "#/components/call/call-stage/group-stage";
-import { SoloVideoStage } from "#/components/call/call-stage/solo-video-stage";
-import { UserAvatar } from "#/components/common/user-avatar/user-avatar";
-import type { CallSession } from "#/types/call";
+import { useState } from "react";
+import { FocusStage } from "#/components/call/call-stage/focus-stage";
+import { OverflowTile } from "#/components/call/call-stage/overflow-tile";
+import { ParticipantTile } from "#/components/call/call-stage/participant-tile";
+import { useElementSize } from "#/hooks/use-element-size";
+import { useXmppState } from "#/hooks/xmpp/use-xmpp";
+import {
+	isSelfParticipant,
+	participantStream,
+} from "#/lib/call/participant-stream";
+import { fitTileGrid } from "#/lib/call/tile-grid";
+import type { CallParticipant, CallSession } from "#/types/call";
+
+const GAP = 12;
+
+type GridItem =
+	| { kind: "participant"; participant: CallParticipant }
+	| { kind: "overflow" };
 
 export function CallStage({
 	call,
@@ -10,26 +24,129 @@ export function CallStage({
 	call: CallSession;
 	localStream: MediaStream | null;
 }) {
-	if (call.group) {
-		return <GroupStage call={call} localStream={localStream} />;
+	const state = useXmppState();
+	const selfJid = state.account?.bareJid ?? "you@local";
+	const { ref, width, height } = useElementSize<HTMLDivElement>();
+	const [focusedJid, setFocusedJid] = useState<string | null>(null);
+
+	const self: CallParticipant = {
+		jid: selfJid,
+		name: "You",
+		cameraOn: call.cameraOn,
+		muted: call.muted,
+	};
+	const others = call.participants.filter(
+		(participant) => !isSelfParticipant(participant, selfJid),
+	);
+	const tiles = [self, ...others];
+	const fit = fitTileGrid({
+		count: tiles.length,
+		width,
+		height,
+		gap: GAP,
+	});
+	const measured = fit.layout.tileWidth > 0;
+	const tileTier = !measured
+		? "md"
+		: fit.layout.tileWidth >= 420
+			? "lg"
+			: fit.layout.tileWidth >= 260
+				? "md"
+				: "sm";
+	const focused = focusedJid
+		? (tiles.find((participant) => participant.jid === focusedJid) ?? null)
+		: null;
+	const landscape = measured && width >= 640 && width >= height * 1.1;
+
+	const items: GridItem[] = [
+		...tiles
+			.slice(0, fit.visibleCount)
+			.map((participant) => ({ kind: "participant" as const, participant })),
+		...(fit.overflowCount > 0 ? [{ kind: "overflow" as const }] : []),
+	];
+	const rows: GridItem[][] = [];
+	if (measured) {
+		for (let index = 0; index < items.length; index += fit.layout.columns) {
+			rows.push(items.slice(index, index + fit.layout.columns));
+		}
 	}
 
-	if (call.kind === "video") {
-		return <SoloVideoStage call={call} localStream={localStream} />;
-	}
+	const tileNode = (participant: CallParticipant) => (
+		<ParticipantTile
+			key={participant.jid}
+			participant={participant}
+			stream={participantStream(participant, selfJid, localStream)}
+			mirrored={isSelfParticipant(participant, selfJid)}
+			tier={tileTier}
+			onClick={() => setFocusedJid(participant.jid)}
+			className={measured ? undefined : "w-full"}
+			style={
+				measured
+					? {
+							width: fit.layout.tileWidth,
+							height: fit.layout.tileHeight,
+						}
+					: undefined
+			}
+		/>
+	);
+
+	const itemNode = (item: GridItem) =>
+		item.kind === "participant" ? (
+			tileNode(item.participant)
+		) : (
+			<OverflowTile
+				key="overflow"
+				count={fit.overflowCount}
+				onClick={() => setFocusedJid(tiles[fit.visibleCount]?.jid ?? null)}
+				style={
+					measured
+						? {
+								width: fit.layout.tileWidth,
+								height: fit.layout.tileHeight,
+							}
+						: undefined
+				}
+			/>
+		);
 
 	return (
-		<section className="flex h-full flex-col items-center justify-center px-6 text-center">
-			<UserAvatar
-				jid={call.peerJid}
-				name={call.peerName}
-				size="lg"
-				className="size-36! border-0 bg-white/[0.07] text-base text-white/55"
-			/>
-			<h1 className="mt-9 text-3xl font-semibold tracking-tight">
-				{call.peerName}
-			</h1>
-			<p className="mt-1.5 text-lg text-white/55">Audio call</p>
+		<section className="flex h-full items-center justify-center px-3 pt-24 pb-28 md:px-6">
+			<div ref={ref} className="flex size-full items-center justify-center">
+				{focused && measured ? (
+					<FocusStage
+						tiles={tiles}
+						focused={focused}
+						selfJid={selfJid}
+						localStream={localStream}
+						landscape={landscape}
+						onFocus={setFocusedJid}
+					/>
+				) : measured ? (
+					<div
+						className="flex flex-col items-center justify-center"
+						style={{ gap: GAP }}
+					>
+						{rows.map((row) => (
+							<div
+								key={
+									row[0]?.kind === "participant"
+										? row[0].participant.jid
+										: "overflow"
+								}
+								className="flex justify-center"
+								style={{ gap: GAP }}
+							>
+								{row.map(itemNode)}
+							</div>
+						))}
+					</div>
+				) : (
+					<div className="grid w-full max-w-4xl grid-cols-1 gap-3 sm:grid-cols-2">
+						{tiles.map(tileNode)}
+					</div>
+				)}
+			</div>
 		</section>
 	);
 }

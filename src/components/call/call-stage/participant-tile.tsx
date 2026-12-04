@@ -14,6 +14,7 @@ export function ParticipantTile({
 	focused = false,
 	onClick,
 	objectFit = "cover",
+	tier = "md",
 	className,
 	style,
 }: {
@@ -24,6 +25,7 @@ export function ParticipantTile({
 	focused?: boolean;
 	onClick?: () => void;
 	objectFit?: "cover" | "contain";
+	tier?: "sm" | "md" | "lg";
 	className?: string;
 	style?: CSSProperties;
 }) {
@@ -75,7 +77,13 @@ export function ParticipantTile({
 						size="lg"
 						className={cn(
 							"border-0 bg-white/[0.06] text-white/60",
-							focused ? "size-24! text-lg" : "size-12!",
+							focused
+								? "size-24! text-lg"
+								: tier === "lg"
+									? "size-24! text-lg"
+									: tier === "md"
+										? "size-16! text-sm"
+										: "size-12!",
 						)}
 					/>
 				</div>

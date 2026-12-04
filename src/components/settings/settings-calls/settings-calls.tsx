@@ -32,13 +32,15 @@ export function SettingsCalls() {
 	const state = useXmppState();
 	const { previewIncoming, startCall, startGroupCall } = useCall();
 	const { setOpen: closeSettings } = useSettingsDialog();
+	const selfJid = state.account?.bareJid;
 	const peer =
-		Object.values(state.contacts)[0] ??
-		Object.values(state.conversations)[0] ??
-		null;
+		[
+			...Object.values(state.contacts),
+			...Object.values(state.conversations),
+		].find((candidate) => candidate.jid !== selfJid) ?? null;
 	const peerJid = peer?.jid ?? "preview@example.org";
 	const peerName = peer
-		? displayJidName(peer.jid, peer.name)
+		? displayJidName(peer.jid, "name" in peer ? peer.name : undefined)
 		: "Ronald Richards";
 
 	return (

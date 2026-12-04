@@ -64,12 +64,16 @@ export function CallProvider({ children }: { children: ReactNode }) {
 			group = false,
 			participants: CallParticipant[] = [],
 		) => {
+			const roster =
+				group || participants.length > 0
+					? participants
+					: [{ jid: peerJid, name: peerName }];
 			setCall({
 				id: newId(),
 				peerJid,
 				peerName,
 				group,
-				participants,
+				participants: roster,
 				kind,
 				direction,
 				status,

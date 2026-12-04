@@ -24,7 +24,11 @@ without a deprecation period.
   Self video is mirrored, remote feeds attach per participant, and the header
   shows a rounded participant counter without repeating the call name. Group
   call buttons appear on rooms, and Settings > Calls previews the stage.
-- Clicking a group tile focuses that participant in a spotlight layout with a
+- Direct and group calls now render through one participant gallery. A 1:1
+  call is just two tiles: the same focus-on-click spotlight, scrollable strip,
+  speaking rings, overflow handling, and shared chat as a group call. The old
+  solo video and centered audio stages are gone.
+- Clicking a tile focuses that participant in a spotlight layout with a
   scrollable side or bottom strip; crowded galleries fold extra people into a
   "+N others" tile. Active speakers get a Meet-style blue ring driven by a
   shared Web Audio analyser, for local and remote tracks alike.

@@ -179,6 +179,28 @@ All you need is an XMPP address and its password.
    address.
 3. Start talking.
 
+## Reuse first
+
+Avio is built by composing what already exists, not by forking it per feature.
+
+- **Search before building.** Check `src/components`, `src/lib`, and `src/hooks`
+  first, then extend an existing component or helper with a prop or variant
+  instead of creating a parallel one.
+- **One experience per concept.** A 1:1 call and a group call are the same
+  participant gallery with a different headcount. Differences belong in data
+  and small variants, not separate screens or duplicate components.
+- **Prefer the lazy, clever path.** Parameterize, compose, and delete the old
+  implementation when the new one replaces it. The best refactor often removes
+  more code than it adds.
+- **DRY on the second use.** The second copy is the signal to extract shared
+  behavior into `src/lib` or a hook. Keep components for rendering and keep
+  protocol, formatting, and grouping logic out of them.
+- **Respect the size budget.** Hand-written files stay under 300 lines. Split
+  by responsibility, not by convenience.
+- **Finish it or backlog it.** No half-built features, `TODO`, `FIXME`, or
+  "implement later" stubs. If it cannot ship now, write a scoped entry in
+  [`docs/backlog.md`](docs/backlog.md) with enough context to pick it up.
+
 ## Run Avio yourself
 
 ```bash
