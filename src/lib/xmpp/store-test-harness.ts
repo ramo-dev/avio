@@ -49,6 +49,7 @@ export function createStoreHarness(
 		})),
 		forwardMessage: vi.fn(async () => undefined),
 		sendChatState: vi.fn(async () => undefined),
+		setPresence: vi.fn(),
 		getRoster: vi.fn(async () => [
 			{
 				jid: "bob@example.com",
@@ -68,6 +69,11 @@ export function createStoreHarness(
 		})),
 		addContact: vi.fn(async () => undefined),
 		acceptSubscription: vi.fn(async () => undefined),
+		renameContact: vi.fn(async () => undefined),
+		removeContact: vi.fn(async () => undefined),
+		blockContact: vi.fn(async () => undefined),
+		unblockContact: vi.fn(async () => undefined),
+		getBlockedContacts: vi.fn(async () => []),
 		createRoom: vi.fn(async (name: string) => ({
 			jid: "room@conference.example.com",
 			name,

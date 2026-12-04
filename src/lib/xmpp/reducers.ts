@@ -1,8 +1,10 @@
+import { reduceContactEvent } from "#/lib/xmpp/contact-reducers";
 import {
 	createConversation,
 	ensureContact,
 	reduceHistory,
 } from "#/lib/xmpp/conversation-state";
+
 import { bareJid } from "#/lib/xmpp/jid";
 import { reduceEdit, reduceReaction } from "#/lib/xmpp/message-event-reducers";
 import {
@@ -35,6 +37,11 @@ export function reduceEvent(state: XmppState, event: XmppEvent): XmppState {
 			return reduceConnection(state, event);
 		case "roster":
 			return reduceRoster(state, event.contacts);
+		case "roster-name":
+		case "roster-remove":
+		case "blocked":
+		case "unblocked":
+			return reduceContactEvent(state, event);
 		case "presence":
 			return reducePresence(state, event.jid, event.presence);
 		case "message":

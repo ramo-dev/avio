@@ -10,6 +10,7 @@ import { AppToaster } from "#/components/common/app-toaster/app-toaster";
 import { AppErrorBoundary } from "#/components/common/error-boundary/error-boundary";
 import { ErrorFallback } from "#/components/common/error-fallback/error-fallback";
 import { NotificationBridge } from "#/components/common/notification-bridge/notification-bridge";
+import { OwnPresenceBridge } from "#/components/common/own-presence-bridge/own-presence-bridge";
 import { SoundEffects } from "#/components/common/sound/sound";
 import { SplashScreen } from "#/components/common/splash-screen/splash-screen";
 import { ThemeSync } from "#/components/common/theme-sync/theme-sync";
@@ -76,6 +77,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 								<XmppProvider>
 									{children}
 									<NotificationBridge />
+									<OwnPresenceBridge />
 									<XmppErrorToaster />
 								</XmppProvider>
 							</SoundEffects>

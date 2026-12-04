@@ -1,11 +1,11 @@
 import type { Agent } from "stanza";
 import type * as StanzaProtocol from "stanza/protocol";
+import { attachContactEvents } from "#/lib/xmpp/contact-events";
 import { bareJid, jidResource } from "#/lib/xmpp/jid";
 import { createOmemoEventEmitter } from "#/lib/xmpp/omemo-events";
 import { normalizePresence } from "#/lib/xmpp/presence";
 import {
 	mapMessageActions,
-	mapRoster,
 	normalizeGroupMessage,
 	normalizeStanzaMessage,
 	withFallbackAddress,
@@ -171,9 +171,7 @@ export function attachStanzaEvents(
 		});
 	});
 
-	agent.on("roster:update", (event) => {
-		emit({ type: "roster", contacts: mapRoster(event.roster.items ?? []) });
-	});
+	attachContactEvents(agent, emit);
 
 	agent.on("available", (presence) => {
 		if (presence.muc) return;

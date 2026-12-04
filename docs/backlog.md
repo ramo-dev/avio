@@ -24,12 +24,9 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
 - **Roster group management** — roster item groups are preserved on contacts, but the sidebar grouping and group editor were removed while the group chat UX is being built. Revisit after MUC settles.
 - **Subscription request decline** — add a decline action next to Accept. The adapter currently only accepts.
 - **Contact profile sheet** — show full JID, subscription state, presence, and actions.
-- **Contact management** — add rename, remove, and block (XEP-0191) actions; the
-  panel currently only exposes chat preferences and OMEMO trust.
-- **Settings parity with Gajim** — presence sharing/invisible mode, link
-  previews, group sync threshold, and per-event notification options are not
-  implemented features yet. Add the setting only alongside real behavior, not
-  as an inert row.
+- **Settings parity with Gajim** — link previews and group sync thresholds are
+  not implemented features yet. Add the setting only alongside real behavior,
+  not as an inert row.
 - **Avatar metadata (XEP-0084 / XEP-0153)** — fetch and cache avatars instead of initials.
 
 ## Rooms and calls

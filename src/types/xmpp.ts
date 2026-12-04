@@ -14,6 +14,9 @@ export type PresenceShow =
 	| "xa"
 	| "offline";
 
+/** Presence this client broadcasts; "invisible" sends unavailable. */
+export type OwnPresenceShow = "online" | "away" | "busy" | "invisible";
+
 export interface PresenceState {
 	show: PresenceShow;
 	status?: string;

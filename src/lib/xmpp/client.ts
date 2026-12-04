@@ -8,13 +8,18 @@ import { createXmppError, isXmppError } from "#/lib/xmpp/errors";
 import { bareJid, toAccount } from "#/lib/xmpp/jid";
 import { createMucAdapter } from "#/lib/xmpp/muc-adapter";
 import { createOmemoActions } from "#/lib/xmpp/omemo-actions";
+import { presenceStanza } from "#/lib/xmpp/presence-stanza";
 import { registerMessageExtensions } from "#/lib/xmpp/protocol";
 import { createReconnectController } from "#/lib/xmpp/reconnect";
 import { createRosterAdapter } from "#/lib/xmpp/roster-adapter";
 import { attachStanzaEvents } from "#/lib/xmpp/stanza-events";
 import { mapHistory, mapHistoryActions } from "#/lib/xmpp/stanza-mappers";
 import type { XmppAdapter, XmppEvent } from "#/types/store";
-import type { ConnectCredentials, XmppError } from "#/types/xmpp";
+import type {
+	ConnectCredentials,
+	OwnPresenceShow,
+	XmppError,
+} from "#/types/xmpp";
 
 const CONNECT_TIMEOUT_MS = 30_000;
 const RESOURCE_PREFIX = "avio-web";
@@ -28,6 +33,7 @@ interface PendingConnection {
 function createResourceId(): string {
 	return `${RESOURCE_PREFIX}-${Math.random().toString(36).slice(2, 8)}`;
 }
+
 export function createStanzaAdapter(): XmppAdapter {
 	let client: Agent | null = null;
 	let credentials: ConnectCredentials | null = null;
@@ -37,6 +43,7 @@ export function createStanzaAdapter(): XmppAdapter {
 	let connectionGeneration = 0;
 	let pending: PendingConnection | null = null;
 	let activeWebsocketUrl: string | null = null;
+	let ownPresence: StanzaProtocol.Presence = {};
 	const listeners = new Set<(event: XmppEvent) => void>();
 	const roster = createRosterAdapter(() => client);
 	const muc = createMucAdapter({
@@ -102,7 +109,7 @@ export function createStanzaAdapter(): XmppAdapter {
 				clearPending();
 				const sessionAccount = accountBareJid;
 				emit({ type: "connection", status: "connected", jid: accountBareJid });
-				agent.sendPresence();
+				agent.sendPresence(ownPresence);
 				void agent.enableCarbons().catch(() => undefined);
 				void muc.joinBookmarks().catch(() => undefined);
 				void agent
@@ -280,5 +287,10 @@ export function createStanzaAdapter(): XmppAdapter {
 		listeners,
 	});
 
-	return { connect, disconnect, ...actions };
+	function setPresence(show: OwnPresenceShow, status?: string) {
+		ownPresence = presenceStanza(show, status);
+		client?.sendPresence(ownPresence);
+	}
+
+	return { connect, disconnect, ...actions, setPresence };
 }

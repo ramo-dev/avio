@@ -11,6 +11,12 @@ without a deprecation period.
 ### Added
 - Per-chat settings in the contact panel: mute notifications, pin, favorite,
   and archive, stored per account and shared with the chat list.
+- Contact management in the contact panel: rename on the roster, remove the
+  roster entry, and block/unblock with XEP-0191.
+- Presence controls in the account menu: online, away, busy, invisible, and a
+  custom status message, restored on reconnect and restart.
+- "Notify while away" keeps system notifications while your status is away,
+  busy, or invisible.
 - "Close chat with Escape" and a read-receipts switch under Settings → Chats.
 - OMEMO "Blind trust new devices" setting, matching Gajim's opt-in flow for
   trusting new devices until they are verified.

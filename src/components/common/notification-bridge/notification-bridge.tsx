@@ -14,7 +14,8 @@ import { displayJidName } from "#/lib/xmpp/jid";
 
 export function NotificationBridge() {
 	const state = useXmppState();
-	const { notifications } = useSettings();
+	const { notifications, presence } = useSettings();
+	const away = presence.show !== "online";
 	const navigate = useNavigate();
 	const seen = useRef<Set<string>>(new Set());
 	const seenInvites = useRef<Set<string>>(new Set());
@@ -156,6 +157,7 @@ export function NotificationBridge() {
 				}
 
 				if (visible) continue;
+				if (away && !notifications.whenAway) continue;
 				showSystemNotification(
 					name,
 					body,
@@ -192,22 +194,24 @@ export function NotificationBridge() {
 				invite: true,
 			});
 			if (!visible) {
-				showSystemNotification(
-					title,
-					body,
-					request.roomJid,
-					"group",
-					`invite:${requestKey}`,
-					() => {
-						window.focus();
-						void navigate({ to: "/chat" });
-					},
-				);
+				if (!away || notifications.whenAway) {
+					showSystemNotification(
+						title,
+						body,
+						request.roomJid,
+						"group",
+						`invite:${requestKey}`,
+						() => {
+							window.focus();
+							void navigate({ to: "/chat" });
+						},
+					);
+				}
 			}
 		}
 
 		seeded.current = true;
-	}, [mountedAt, navigate, notifications, state]);
+	}, [away, mountedAt, navigate, notifications, state]);
 
 	return null;
 }

@@ -63,6 +63,9 @@ export function createLazyAdapter(): XmppAdapter {
 			const adapter = await ensure();
 			await adapter.sendChatState(to, state);
 		},
+		setPresence(show, status) {
+			void ensure().then((adapter) => adapter.setPresence(show, status));
+		},
 		async getRoster() {
 			const adapter = await ensure();
 			return adapter.getRoster();
@@ -117,6 +120,26 @@ export function createLazyAdapter(): XmppAdapter {
 		async acceptSubscription(jid) {
 			const adapter = await ensure();
 			await adapter.acceptSubscription(jid);
+		},
+		async renameContact(jid, name) {
+			const adapter = await ensure();
+			await adapter.renameContact(jid, name);
+		},
+		async removeContact(jid) {
+			const adapter = await ensure();
+			await adapter.removeContact(jid);
+		},
+		async blockContact(jid) {
+			const adapter = await ensure();
+			await adapter.blockContact(jid);
+		},
+		async unblockContact(jid) {
+			const adapter = await ensure();
+			await adapter.unblockContact(jid);
+		},
+		async getBlockedContacts() {
+			const adapter = await ensure();
+			return adapter.getBlockedContacts();
 		},
 		subscribe(listener) {
 			listeners.add(listener);

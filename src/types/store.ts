@@ -10,10 +10,8 @@ import type {
 	Contact,
 	Conversation,
 	MessageReply,
-	MessageStatus,
 	RoomInvite,
 	RoomInviteRequest,
-	RoomOccupant,
 	RoomState,
 } from "#/types/chat";
 import type { OmemoEncryptedMessage, OmemoPepClient } from "#/types/omemo";
@@ -23,11 +21,16 @@ import type {
 	RoomReactionStore,
 	StoredSession,
 } from "#/types/storage";
+import type { XmppEvent } from "#/types/xmpp-events";
+
+export type { XmppEvent } from "#/types/xmpp-events";
+
 import type {
 	Account,
 	ChatState,
 	ConnectCredentials,
 	ConnectionStatus,
+	OwnPresenceShow,
 	PresenceState,
 	SubscriptionRequest,
 	XmppError,
@@ -54,6 +57,7 @@ export interface XmppState {
 	restorePending: boolean;
 	account: Account | null;
 	contacts: Record<string, Contact>;
+	blockedJids: string[];
 	presences: Record<string, Record<string, PresenceState>>;
 	rooms: Record<string, RoomState>;
 	roomInviteRequests: RoomInviteRequest[];
@@ -61,76 +65,6 @@ export interface XmppState {
 	activeJid: string | null;
 	subscriptionRequests: SubscriptionRequest[];
 }
-
-export type XmppEvent =
-	| {
-			type: "connection";
-			status: ConnectionStatus;
-			error?: XmppError;
-			jid?: string;
-	  }
-	| { type: "roster"; contacts: Contact[] }
-	| { type: "presence"; jid: string; presence: PresenceState }
-	| { type: "message"; message: ChatMessage }
-	| {
-			type: "omemo-message";
-			/** Bare conversation JID. */
-			jid: string;
-			/** Full sender JID. */
-			from: string;
-			/** Stanza ID, when present. */
-			id?: string;
-			direction: "incoming" | "outgoing";
-			envelope: OmemoEncryptedMessage;
-	  }
-	| {
-			type: "reactions";
-			jid: string;
-			messageId: string;
-			senderJid: string;
-			/** Occupant nick for group reactions, resolved against room occupants. */
-			senderNick?: string;
-			reactions: string[];
-	  }
-	| {
-			type: "edit";
-			jid: string;
-			messageId: string;
-			body: string;
-			senderJid: string;
-	  }
-	| { type: "history"; messages: ChatMessage[] }
-	| { type: "room"; room: RoomState }
-	| {
-			type: "room-membership";
-			jid: string;
-			membership: RoomState["membership"];
-	  }
-	| { type: "room-members"; jid: string; memberJids: string[] }
-	| {
-			type: "room-occupant";
-			jid: string;
-			occupant: RoomOccupant;
-			action: "join" | "leave" | "update";
-	  }
-	| { type: "room-subject"; jid: string; subject: string }
-	| { type: "room-left"; jid: string }
-	| { type: "room-invites"; jid: string; invites: RoomInvite[] }
-	| { type: "room-invite-request"; request: RoomInviteRequest }
-	| { type: "room-invite-request-cleared"; roomJid: string }
-	| { type: "room-invite-declined"; roomJid: string; from: string }
-	| {
-			type: "message-status";
-			id?: string;
-			stanzaId?: string;
-			status: MessageStatus;
-	  }
-	| { type: "typing"; jid: string; typing: boolean }
-	| {
-			type: "subscription";
-			jid: string;
-			action: "subscribe" | "subscribed" | "unsubscribe" | "unsubscribed";
-	  };
 
 export interface SendMessageInput {
 	to: string;
@@ -177,6 +111,7 @@ export interface XmppAdapter {
 	): Promise<void>;
 	forwardMessage(to: string, message: ChatMessage, id?: string): Promise<void>;
 	sendChatState(to: string, state: ChatState): Promise<void>;
+	setPresence(show: OwnPresenceShow, status?: string): void;
 	getRoster(): Promise<Contact[]>;
 	createRoom(name: string, memberJids: string[]): Promise<RoomInfo>;
 	leaveRoom(jid: string): Promise<void>;
@@ -202,6 +137,11 @@ export interface XmppAdapter {
 	): Promise<UploadSlot>;
 	addContact(jid: string): Promise<void>;
 	acceptSubscription(jid: string): Promise<void>;
+	renameContact(jid: string, name: string): Promise<void>;
+	removeContact(jid: string): Promise<void>;
+	blockContact(jid: string): Promise<void>;
+	unblockContact(jid: string): Promise<void>;
+	getBlockedContacts(): Promise<string[]>;
 	/** Sends a XEP-0333 displayed marker for the latest read incoming message. */
 	sendDisplayedMarker(to: string, messageId: string): Promise<void>;
 	getOmemoPep(): Promise<OmemoPepClient>;
@@ -251,6 +191,7 @@ export interface XmppStore {
 	toggleReaction(to: string, messageId: string, emoji: string): Promise<void>;
 	forwardMessage(to: string, message: ChatMessage): Promise<ChatMessage | null>;
 	sendTyping(to: string, typing: boolean): Promise<void>;
+	setPresence(show: OwnPresenceShow, status?: string): void;
 	setActiveConversation(jid: string | null): void;
 	ensureConversation(jid: string): void;
 	markConversationUnread(jid: string): void;
@@ -266,6 +207,10 @@ export interface XmppStore {
 	): void;
 	addContact(jid: string): Promise<void>;
 	acceptSubscription(jid: string): Promise<void>;
+	renameContact(jid: string, name: string): Promise<void>;
+	removeContact(jid: string): Promise<void>;
+	blockContact(jid: string): Promise<void>;
+	unblockContact(jid: string): Promise<void>;
 	createGroupChat(name: string, memberJids: string[]): Promise<RoomInfo>;
 	leaveGroupChat(jid: string): Promise<void>;
 	addGroupMembers(jid: string, memberJids: string[]): Promise<void>;

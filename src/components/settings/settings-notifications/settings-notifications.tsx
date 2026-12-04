@@ -12,7 +12,8 @@ import {
 import {
 	setNotificationPreviews,
 	setNotificationsEnabled,
-} from "#/lib/settings/preferences";
+	setNotificationsWhenAway,
+} from "#/lib/settings/notification-preferences";
 
 export function SettingsNotifications() {
 	const { notifications } = useSettings();
@@ -92,6 +93,18 @@ export function SettingsNotifications() {
 						checked={notifications.previews}
 						disabled={!notifications.enabled}
 						onCheckedChange={setNotificationPreviews}
+					/>
+				}
+			/>
+			<SettingRow
+				title="Notify while away"
+				description="Keep showing system notifications when your status is Away, Busy, or Invisible."
+				control={
+					<Switch
+						aria-label="Notify while away"
+						checked={notifications.whenAway}
+						disabled={!notifications.enabled}
+						onCheckedChange={setNotificationsWhenAway}
 					/>
 				}
 			/>

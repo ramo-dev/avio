@@ -3,6 +3,7 @@ import {
 	uploadAttachmentWithErrors,
 	uploadEncryptedAttachmentWithErrors,
 } from "#/lib/xmpp/attachment-actions";
+import { createContactActions } from "#/lib/xmpp/contact-actions";
 import { createConversationActions } from "#/lib/xmpp/conversation-actions";
 import {
 	createXmppError,
@@ -35,6 +36,7 @@ import type {
 	XmppStoreDeps,
 } from "#/types/store";
 import type { ConnectCredentials, XmppError } from "#/types/xmpp";
+
 export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 	let state = createInitialState();
 	const listeners = new Set<() => void>();
@@ -183,6 +185,10 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 					if (roster) handleEvent({ type: "roster", contacts: roster });
 				})
 				.catch(() => undefined);
+			void deps.adapter
+				.getBlockedContacts()
+				.then((jids) => handleEvent({ type: "blocked", jids }))
+				.catch(() => undefined);
 		} catch (error) {
 			const xmppError = isXmppError(error)
 				? error
@@ -207,8 +213,7 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 	}
 	async function disconnect() {
 		deps.sessionStore.clearPassword();
-		// Reaction snapshots contain room and participant identifiers; they must
-		// not outlive the signed-in session in this tab.
+		// Reaction snapshots must not outlive the signed-in session.
 		reactions.clear();
 		try {
 			await deps.adapter.disconnect();
@@ -256,10 +261,6 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 		}
 	}
 
-	function clearError() {
-		setConnection({ ...state.connection, error: null });
-	}
-
 	return {
 		getState,
 		subscribe,
@@ -267,6 +268,7 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 		restoreSession,
 		disconnect,
 		...outgoing,
+		...createContactActions(deps.adapter, handleEvent, setError),
 		...groups,
 		addMessage,
 		loadRoomPreview,
@@ -291,6 +293,7 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 		...conversationActions,
 		addContact,
 		acceptSubscription,
-		clearError,
+		setPresence: (show, status) => deps.adapter.setPresence(show, status),
+		clearError: () => setConnection({ ...state.connection, error: null }),
 	};
 }

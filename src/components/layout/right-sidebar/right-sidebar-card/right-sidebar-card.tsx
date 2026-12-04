@@ -31,14 +31,12 @@ export function RightSidebarCard() {
 		<div
 			className={cn(
 				"h-full shrink-0 overflow-hidden transition-[width,margin,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width,opacity]",
-				visible
-					? "ml-2 w-[20rem] opacity-100"
-					: "pointer-events-none ml-0 w-0 opacity-0",
+				visible ? "w-92 opacity-100" : "pointer-events-none ml-0 w-0 opacity-0",
 			)}
 			aria-hidden={!visible}
 		>
 			{rendered && (
-				<aside className="flex h-full w-[20rem] flex-col overflow-hidden rounded-lg border border-border bg-card ">
+				<aside className="flex h-full w-92 flex-col overflow-hidden bg-card ">
 					<header className="flex h-16 shrink-0 items-start justify-between gap-2 border-b border-border px-4 py-2.5">
 						<div className="min-w-0 text-start">
 							<h2 className="truncate text-start text-sm font-semibold">

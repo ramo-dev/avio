@@ -8,6 +8,7 @@ import {
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { ContactInfoOmemo } from "#/components/chat/conversation/header/contact-info-panel/contact-info-omemo";
+import { ContactManagement } from "#/components/chat/conversation/header/contact-info-panel/contact-management";
 import { ContactPreferences } from "#/components/chat/conversation/header/contact-info-panel/contact-preferences";
 import { UserAvatar } from "#/components/common/user-avatar/user-avatar";
 import { Badge } from "#/components/ui/badge";
@@ -184,6 +185,8 @@ export function ContactInfoPanel({
 					</div>
 				</DetailRow>
 			</dl>
+
+			{showPreferences && <ContactManagement jid={jid} />}
 
 			{showPreferences && <ContactPreferences jid={jid} />}
 
