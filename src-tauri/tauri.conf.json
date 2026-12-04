@@ -17,7 +17,10 @@
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["avio", "xmpp"]
+        "schemes": [
+          "avio",
+          "xmpp"
+        ]
       }
     }
   },
@@ -28,13 +31,23 @@
     "longDescription": "Avio is an XMPP client. Messages travel directly between your device, your server, and the servers of the people you talk to.",
     "copyright": "Copyright (C) 2026 Avio contributors. Licensed under GPL-3.0-only.",
     "license": "GPL-3.0-only",
-    "targets": ["app", "dmg", "nsis", "msi", "appimage", "deb"],
+    "targets": [
+      "app",
+      "dmg",
+      "nsis",
+      "msi",
+      "appimage",
+      "deb"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "macOS": {
+      "infoPlist": "Info.plist"
+    }
   }
 }

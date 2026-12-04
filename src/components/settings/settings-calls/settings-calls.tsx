@@ -1,6 +1,7 @@
 import { RiPhoneLine, RiVideoLine } from "@remixicon/react";
 import { CallEventRow } from "#/components/chat/messages/call-event/call-event-row";
 import { SettingRow } from "#/components/settings/setting-row/setting-row";
+import { MediaCheck } from "#/components/settings/settings-calls/media-check";
 import { SettingsSection } from "#/components/settings/settings-section/settings-section";
 import { Button } from "#/components/ui/button";
 import { Switch } from "#/components/ui/switch";
@@ -48,6 +49,7 @@ export function SettingsCalls() {
 						/>
 					}
 				/>
+				{calls.ui && <MediaCheck />}
 				{calls.ui && (
 					<div className="flex flex-wrap gap-2">
 						<Button

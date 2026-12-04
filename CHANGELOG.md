@@ -12,6 +12,8 @@ without a deprecation period.
 - Profile settings backed by vCard-temp: avatar photo, display name,
   nickname, organization, role, email, time zone, and status message. The
   saved avatar also appears in the account menu.
+- macOS camera and microphone usage descriptions, plus a Settings > Calls
+  "Test devices" check that opens `getUserMedia` and shows a local preview.
 - Call layout states: incoming accept/decline, outgoing ringing, active
   duration, a minimized call bar, and timeline rows for in-progress, missed,
   failed, declined, and ended calls. Settings > Calls previews every state.

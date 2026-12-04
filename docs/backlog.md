@@ -36,7 +36,9 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
 - **Call signaling** — the call layout, minimized bar, and timeline states
   exist behind a setting. Call events are session-only, so add persistence
   alongside Jingle session negotiation, ICE/TURN settings, native microphone
-  and camera permissions, and a `getUserMedia` loopback spike.
+  and camera permissions. A `getUserMedia` preview check now exists in
+  Settings > Calls; confirm it works in the packaged WKWebView before
+  building signaling around it.
 
 ## Rooms and calls
 
