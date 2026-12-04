@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CallWaiting } from "#/components/call/call-stage/call-waiting";
 import { FocusStage } from "#/components/call/call-stage/focus-stage";
 import { OverflowTile } from "#/components/call/call-stage/overflow-tile";
 import { ParticipantTile } from "#/components/call/call-stage/participant-tile";
@@ -28,6 +29,10 @@ export function CallStage({
 	const selfJid = state.account?.bareJid ?? "you@local";
 	const { ref, width, height } = useElementSize<HTMLDivElement>();
 	const [focusedJid, setFocusedJid] = useState<string | null>(null);
+
+	if (call.status !== "active") {
+		return <CallWaiting call={call} />;
+	}
 
 	const self: CallParticipant = {
 		jid: selfJid,

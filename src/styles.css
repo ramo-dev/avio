@@ -7,6 +7,7 @@
 @import "./styles/floating-paths.css";
 @import "./styles/splash.css";
 @import "./styles/sound.css";
+@import "./styles/call.css";
 
 @plugin "@tailwindcss/typography";
 

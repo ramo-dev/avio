@@ -1,0 +1,71 @@
+.app-splash-bar.call-loading-bar {
+	width: 7rem;
+	height: 3px;
+}
+
+.app-splash-bar.call-loading-bar::after {
+	width: 100%;
+	transform-origin: left center;
+	animation: call-loading-fill 1.5s var(--ease-out) infinite;
+}
+
+.call-logo {
+	opacity: 0.05;
+	animation: call-logo-breathe 3.4s var(--ease-in-out) infinite;
+}
+
+.call-ring {
+	animation: call-ring-pulse 2.6s var(--ease-out) infinite;
+}
+
+@keyframes call-logo-breathe {
+	0%,
+	100% {
+		opacity: 0.04;
+		transform: scale(0.98);
+	}
+	50% {
+		opacity: 0.09;
+		transform: scale(1.02);
+	}
+}
+
+@keyframes call-loading-fill {
+	0% {
+		opacity: 0.9;
+		transform: scaleX(0);
+	}
+	70% {
+		opacity: 0.9;
+		transform: scaleX(1);
+	}
+	100% {
+		opacity: 0;
+		transform: scaleX(1);
+	}
+}
+
+@keyframes call-ring-pulse {
+	0% {
+		opacity: 0.35;
+		transform: scale(0.9);
+	}
+	80%,
+	100% {
+		opacity: 0;
+		transform: scale(1.35);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.call-logo,
+	.call-ring {
+		animation: none;
+	}
+
+	.app-splash-bar.call-loading-bar::after {
+		width: 45%;
+		transform: none;
+		animation: none;
+	}
+}

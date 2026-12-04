@@ -40,6 +40,9 @@ without a deprecation period.
 - Call timeline rows persist per account and device, then merge back into the
   transcript after a refresh or a later login. Deleting a conversation clears
   its local call history as well.
+- Before a call is answered, the stage shows the peer or room identity with an
+  Avio watermark loader instead of participant tiles. Tiles, focus, and media
+  appear only once the call becomes active, for direct and group calls alike.
 - macOS camera and microphone usage descriptions, plus a Settings > Calls
   "Test devices" check that opens `getUserMedia` and shows a local preview.
 - Call layout states: incoming accept/decline, outgoing ringing, active
