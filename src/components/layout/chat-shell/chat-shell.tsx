@@ -1,5 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import { CallMiniBar } from "#/components/call/call-mini-bar/call-mini-bar";
 import { CallOverlay } from "#/components/call/call-overlay/call-overlay";
 import { IconRail } from "#/components/layout/icon-rail/icon-rail";
 import { RightSidebarCard } from "#/components/layout/right-sidebar/right-sidebar-card/right-sidebar-card";
@@ -72,6 +73,7 @@ function ChatShellFrame({
 			</div>
 			{!desktopSidebar ? <RightSidebarDrawer /> : null}
 			<CallOverlay />
+			<CallMiniBar />
 		</div>
 	);
 }

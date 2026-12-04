@@ -1,28 +1,93 @@
+import { RiPhoneLine, RiVideoLine } from "@remixicon/react";
+import { CallEventRow } from "#/components/chat/messages/call-event/call-event-row";
 import { SettingRow } from "#/components/settings/setting-row/setting-row";
 import { SettingsSection } from "#/components/settings/settings-section/settings-section";
+import { Button } from "#/components/ui/button";
 import { Switch } from "#/components/ui/switch";
 import { useSettings } from "#/hooks/use-settings";
+import { useXmppState } from "#/hooks/xmpp/use-xmpp";
 import { setCallUi } from "#/lib/settings/call-preferences";
+import { displayJidName } from "#/lib/xmpp/jid";
+import { useCall } from "#/providers/call-provider";
+import type { CallEvent } from "#/types/call";
+
+const SAMPLE_EVENTS: CallEvent[] = [
+	{ direction: "incoming", status: "active" },
+	{ direction: "incoming", status: "missed" },
+	{ direction: "outgoing", status: "failed" },
+	{ direction: "incoming", status: "ended", durationSeconds: 512 },
+];
 
 export function SettingsCalls() {
 	const { calls } = useSettings();
+	const state = useXmppState();
+	const { previewIncoming, startCall } = useCall();
+	const peer =
+		Object.values(state.contacts)[0] ??
+		Object.values(state.conversations)[0] ??
+		null;
+	const peerJid = peer?.jid ?? "preview@example.org";
+	const peerName = peer
+		? displayJidName(peer.jid, peer.name)
+		: "Ronald Richards";
 
 	return (
-		<SettingsSection
-			title="Calls"
-			description="Audio and video calls are not connected yet. This toggle only exposes the call layout."
-		>
-			<SettingRow
-				title="Show call layout (experimental)"
-				description="Adds call buttons to direct chats and opens the call screen. Media, signaling, and permissions are not implemented."
-				control={
-					<Switch
-						aria-label="Show call layout"
-						checked={calls.ui}
-						onCheckedChange={setCallUi}
-					/>
-				}
-			/>
-		</SettingsSection>
+		<div className="flex flex-col gap-8">
+			<SettingsSection
+				title="Calls"
+				description="Audio and video calls are not connected yet. This toggle exposes the call layout and state previews."
+			>
+				<SettingRow
+					title="Show call layout (experimental)"
+					description="Adds call buttons to direct chats and opens the call screen. Media, signaling, and permissions are not implemented."
+					control={
+						<Switch
+							aria-label="Show call layout"
+							checked={calls.ui}
+							onCheckedChange={setCallUi}
+						/>
+					}
+				/>
+				{calls.ui && (
+					<div className="flex flex-wrap gap-2">
+						<Button
+							type="button"
+							size="sm"
+							variant="outline"
+							className="gap-1.5"
+							onClick={() => previewIncoming(peerJid, peerName, "video")}
+						>
+							<RiVideoLine className="size-4" />
+							Preview incoming video call
+						</Button>
+						<Button
+							type="button"
+							size="sm"
+							variant="outline"
+							className="gap-1.5"
+							onClick={() => startCall(peerJid, peerName, "audio")}
+						>
+							<RiPhoneLine className="size-4" />
+							Preview outgoing audio call
+						</Button>
+					</div>
+				)}
+			</SettingsSection>
+
+			<SettingsSection
+				title="Call states"
+				description="How finished calls appear in the conversation timeline."
+			>
+				<div className="flex flex-col gap-1 rounded-xl border border-border bg-muted/30 p-2">
+					{SAMPLE_EVENTS.map((event, index) => (
+						<CallEventRow
+							key={`${event.direction}-${event.status}`}
+							event={event}
+							timestamp={Date.now() - index * 60_000}
+						/>
+					))}
+				</div>
+			</SettingsSection>
+		</div>
 	);
 }

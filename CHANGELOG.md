@@ -12,8 +12,9 @@ without a deprecation period.
 - Profile settings backed by vCard-temp: avatar photo, display name,
   nickname, organization, role, email, time zone, and status message. The
   saved avatar also appears in the account menu.
-- Experimental call layout behind Settings > Calls: call buttons in direct
-  chats and a full-screen call surface with mute, camera, and end controls.
+- Call layout states: incoming accept/decline, outgoing ringing, active
+  duration, a minimized call bar, and timeline rows for in-progress, missed,
+  failed, declined, and ended calls. Settings > Calls previews every state.
   Media capture and Jingle signaling are not connected yet.
 - Per-chat settings in the contact panel: mute notifications, pin, favorite,
   and archive, stored per account and shared with the chat list.

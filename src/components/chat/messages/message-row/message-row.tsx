@@ -7,6 +7,7 @@ import {
 	useState,
 } from "react";
 import { toast } from "react-hot-toast";
+import { CallEventRow } from "#/components/chat/messages/call-event/call-event-row";
 import { MessageReactions } from "#/components/chat/messages/message-reactions/message-reactions";
 import { MessageBubbles } from "#/components/chat/messages/message-row/message-bubbles";
 import { MessageToolbar } from "#/components/chat/messages/message-toolbar/message-toolbar";
@@ -213,6 +214,10 @@ export function MessageRow({
 		},
 		[clearLongPressTimer],
 	);
+
+	if (message.call) {
+		return <CallEventRow event={message.call} timestamp={message.timestamp} />;
+	}
 
 	return (
 		<Message

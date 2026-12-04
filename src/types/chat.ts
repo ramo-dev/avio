@@ -1,4 +1,5 @@
 import type { MessageAttachment } from "#/types/attachment";
+import type { CallEvent } from "#/types/call";
 import type { OmemoEncryptedMessage } from "#/types/omemo";
 import type { PresenceState } from "#/types/xmpp";
 
@@ -89,6 +90,8 @@ export interface ChatMessage {
 	decryptionError?: string;
 	/** Ciphertext retained so a locked message can be retried after unlock. */
 	omemoEnvelope?: OmemoEncryptedMessage;
+	/** Local call timeline entry; call rows render instead of a bubble. */
+	call?: CallEvent;
 	error?: string;
 }
 

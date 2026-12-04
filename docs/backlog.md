@@ -33,9 +33,10 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
   publish a vCard photo, but presence does not advertise the photo hash yet
   and contact avatars still fall back to initials. Add hash presence plus
   data/metadata fetching and caching for contacts.
-- **Call signaling** — the call layout and controls exist behind a setting.
-  Add Jingle session negotiation, ICE/TURN settings, native microphone and
-  camera permissions, and a `getUserMedia` loopback spike before real calls.
+- **Call signaling** — the call layout, minimized bar, and timeline states
+  exist behind a setting. Call events are session-only, so add persistence
+  alongside Jingle session negotiation, ICE/TURN settings, native microphone
+  and camera permissions, and a `getUserMedia` loopback spike.
 
 ## Rooms and calls
 
