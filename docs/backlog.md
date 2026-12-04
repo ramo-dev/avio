@@ -17,7 +17,9 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
 
 - **Server-side roster removal** — deleting a chat currently removes the local conversation/contact; add `removeRosterItem` so it stays gone after roster reload.
 - **Message actions polish** — hover, right-click, long-press, and swipe gestures expose reply, reaction, forward, copy, edit, and local removal. Add keyboard shortcuts and review discoverability on touch.
-- **Message virtualization** — add `@tanstack/react-virtual` to the list and thread once either exceeds roughly 200 items.
+- **List virtualization** — add `@tanstack/react-virtual` to the conversation
+  list, message list, and thread once any exceeds roughly 200 items. The
+  break-UI pass showed 1,000 conversation rows render all at once.
 
 ## Presence and roster
 

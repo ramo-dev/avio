@@ -30,6 +30,14 @@
 
 .root {
 	isolation: isolate;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+/* Text the user needs to copy stays selectable inside a non-selectable shell. */
+.root :is(input, textarea, [contenteditable="true"], .select-text) {
+	user-select: text;
+	-webkit-user-select: text;
 }
 
 ::selection {

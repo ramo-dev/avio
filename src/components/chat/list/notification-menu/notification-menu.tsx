@@ -1,6 +1,6 @@
 import { RiNotification3Line } from "@remixicon/react";
 import { useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { NotificationPanel } from "#/components/chat/list/notification-menu/notification-panel/notification-panel";
 import { Button } from "#/components/ui/button";
 import {
@@ -25,6 +25,20 @@ export function NotificationMenu() {
 	const notifications = useNotifications(accountJid);
 	const [open, setOpen] = useState(false);
 	const [tab, setTab] = useState<NotificationTab>("all");
+	const triggerRef = useRef<HTMLSpanElement>(null);
+
+	// Closing the resizable chat list to a sliver must not leave the portaled
+	// popover floating over the conversation.
+	useEffect(() => {
+		if (!open) return;
+		const header = triggerRef.current?.closest("header");
+		if (!header) return;
+		const observer = new ResizeObserver(() => {
+			if (header.getBoundingClientRect().width < 320) setOpen(false);
+		});
+		observer.observe(header);
+		return () => observer.disconnect();
+	}, [open]);
 	const items = useMemo(
 		() => [...notifications].sort((a, b) => b.timestamp - a.timestamp),
 		[notifications],
@@ -81,7 +95,7 @@ export function NotificationMenu() {
 					/>
 				}
 			>
-				<span className="relative inline-flex">
+				<span ref={triggerRef} className="relative inline-flex">
 					<RiNotification3Line />
 					{unread > 0 && (
 						<span className="absolute -top-3.5 -right-2.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-semibold leading-4 text-primary-foreground">

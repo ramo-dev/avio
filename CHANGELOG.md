@@ -49,6 +49,12 @@ without a deprecation period.
   instead of leaving it as "sent".
 
 ### Fixed
+- App chrome no longer selects as text; message content, inputs, and editable
+  fields remain selectable.
+- The chat list header hides its action buttons when the resizable panel is
+  narrower than 320px and closes the notification popover, so neither can
+  float over the conversation.
+- Rail tooltips close when their button opens a dialog or changes the view.
 - Conversation timestamps switch to a date after a week instead of growing
   into values like "1067d".
 - Avatar initials skip a leading emoji, so names like "🙂 Aleksandra" show

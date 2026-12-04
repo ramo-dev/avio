@@ -21,6 +21,9 @@ export function IconRail({ onAction }: { onAction?: () => void }) {
 	const navigate = useNavigate();
 	const { setOpen } = useSettings();
 	const [groupOpen, setGroupOpen] = useState(false);
+	const [tooltip, setTooltip] = useState<"chats" | "group" | "settings" | null>(
+		null,
+	);
 
 	return (
 		<>
@@ -43,7 +46,10 @@ export function IconRail({ onAction }: { onAction?: () => void }) {
 
 				<div className="h-px w-8 bg-border" />
 
-				<Tooltip>
+				<Tooltip
+					open={tooltip === "chats"}
+					onOpenChange={(open) => setTooltip(open ? "chats" : null)}
+				>
 					<TooltipTrigger
 						render={
 							<Button
@@ -52,6 +58,7 @@ export function IconRail({ onAction }: { onAction?: () => void }) {
 								className="size-10"
 								aria-label="Chats"
 								onClick={() => {
+									setTooltip(null);
 									onAction?.();
 									navigate({ to: "/chat" });
 								}}
@@ -63,7 +70,10 @@ export function IconRail({ onAction }: { onAction?: () => void }) {
 					<TooltipContent side="right">Chats</TooltipContent>
 				</Tooltip>
 
-				<Tooltip>
+				<Tooltip
+					open={tooltip === "group"}
+					onOpenChange={(open) => setTooltip(open ? "group" : null)}
+				>
 					<TooltipTrigger
 						render={
 							<Button
@@ -72,6 +82,7 @@ export function IconRail({ onAction }: { onAction?: () => void }) {
 								className="size-10"
 								aria-label="New group"
 								onClick={() => {
+									setTooltip(null);
 									onAction?.();
 									setGroupOpen(true);
 								}}
@@ -87,7 +98,10 @@ export function IconRail({ onAction }: { onAction?: () => void }) {
 				</Tooltip>
 
 				<div className="mt-auto flex flex-col items-center gap-3">
-					<Tooltip>
+					<Tooltip
+						open={tooltip === "settings"}
+						onOpenChange={(open) => setTooltip(open ? "settings" : null)}
+					>
 						<TooltipTrigger
 							render={
 								<Button
@@ -96,6 +110,7 @@ export function IconRail({ onAction }: { onAction?: () => void }) {
 									className="size-10"
 									aria-label="Settings"
 									onClick={() => {
+										setTooltip(null);
 										onAction?.();
 										setOpen(true);
 									}}

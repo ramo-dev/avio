@@ -85,6 +85,7 @@ export function MessageBubble({
 			<BubbleContent
 				className={cn(
 					messageBubbleVariants({ direction, position }),
+					"select-text",
 					flush && "relative w-full overflow-hidden p-0!",
 					active && "ring-2 ring-ring/70 ring-offset-2 ring-offset-background",
 				)}

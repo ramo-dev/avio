@@ -77,7 +77,7 @@ export function ChatList() {
 	}
 
 	return (
-		<div className="flex h-full min-h-0 flex-col bg-card text-card-foreground">
+		<div className="flex h-full min-h-0 flex-col overflow-hidden bg-card text-card-foreground @container">
 			<ChatListHeader count={allSummaries.length} />
 
 			<div className="shrink-0 md:px-2 px-3 pt-3">
