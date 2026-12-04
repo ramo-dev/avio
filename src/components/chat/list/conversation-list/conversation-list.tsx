@@ -5,6 +5,7 @@ import {
 	RiStarLine,
 } from "@remixicon/react";
 import { ConversationItem } from "#/components/chat/list/conversation-item/conversation-item";
+import { VirtualConversationList } from "#/components/chat/list/conversation-list/virtual-conversation-list";
 import { CenteredEmptyState } from "#/components/common/centered-empty/centered-empty";
 import { Button } from "#/components/ui/button";
 import { ScrollArea } from "#/components/ui/scroll-area";
@@ -14,6 +15,8 @@ import type {
 	ChatPreference,
 	ConversationListItem,
 } from "#/types/chat-ui";
+
+const VIRTUALIZE_AT = 60;
 
 export function ConversationList({
 	items,
@@ -43,6 +46,18 @@ export function ConversationList({
 					{...emptyState(searchQuery, filter, onClearSearch)}
 				/>
 			</div>
+		);
+	}
+
+	if (items.length > VIRTUALIZE_AT) {
+		return (
+			<VirtualConversationList
+				items={items}
+				activeJid={activeJid}
+				onPreferenceChange={onPreferenceChange}
+				onMarkUnread={onMarkUnread}
+				onDelete={onDelete}
+			/>
 		);
 	}
 

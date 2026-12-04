@@ -48,6 +48,10 @@ without a deprecation period.
 - Message send failures reported by the transport now mark the message failed
   instead of leaving it as "sent".
 
+### Changed
+- Long conversation lists are virtualized above 60 rows, so a 1,000-chat
+  mailbox renders only the visible window.
+
 ### Fixed
 - App chrome no longer selects as text; message content, inputs, and editable
   fields remain selectable.
