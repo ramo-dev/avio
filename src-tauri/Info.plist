@@ -6,5 +6,7 @@
 	<string>Avio uses the camera for video calls.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Avio uses the microphone for audio and video calls.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Avio connects to a local TURN relay for call media during development.</string>
 </dict>
 </plist>

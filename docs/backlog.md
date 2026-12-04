@@ -57,7 +57,7 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
   stanzas. The snapshot is cleared on logout. Pending: confirm other servers'
   behavior, and replace the snapshot with room MAM once reaction archiving is
   reliable.
-- **Jingle / WebRTC** — use `webrtc-adapter` before creating `RTCPeerConnection`; add audio/video call UI and permission handling. Phase 0 is done: `client.ts` disables Jingle call/file-transfer advertising and Stanza's default third-party STUN until the call stack exists.
+- **Jingle / WebRTC** — one-to-one audio and video calls now use Jingle with `webrtc-adapter`, live remote tracks, and TURN configuration. Remaining: group signaling or an SFU, production TURN credentials, call timeouts, remote mute/camera state, and screen sharing.
 - **Screen sharing** — depends on Jingle negotiation.
 
 ## Security and encryption
