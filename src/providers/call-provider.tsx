@@ -7,6 +7,7 @@ import {
 	useMemo,
 	useState,
 } from "react";
+import { useCallMedia } from "#/hooks/use-call-media";
 import { useXmppActions, useXmppState } from "#/hooks/xmpp/use-xmpp";
 import type {
 	CallEvent,
@@ -26,6 +27,8 @@ export interface CallContextValue {
 	expand(): void;
 	toggleMute(): void;
 	toggleCamera(): void;
+	localStream: MediaStream | null;
+	mediaError: string | null;
 }
 
 const CallContext = createContext<CallContextValue | null>(null);
@@ -38,6 +41,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
 	const state = useXmppState();
 	const actions = useXmppActions();
 	const [call, setCall] = useState<CallSession | null>(null);
+	const media = useCallMedia({
+		active: call?.status === "active",
+		kind: call?.kind ?? "audio",
+		callId: call?.id ?? null,
+	});
 
 	const startedPeer = useCallback(
 		(
@@ -142,16 +150,21 @@ export function CallProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	const toggleMute = useCallback(() => {
-		setCall((current) =>
-			current ? { ...current, muted: !current.muted } : current,
-		);
-	}, []);
+		if (!call) return;
+		media.setAudioEnabled(call.muted);
+		setCall({ ...call, muted: !call.muted });
+	}, [call, media]);
 
 	const toggleCamera = useCallback(() => {
-		setCall((current) =>
-			current ? { ...current, cameraOn: !current.cameraOn } : current,
-		);
-	}, []);
+		if (!call) return;
+		const cameraOn = !call.cameraOn;
+		media.setVideoEnabled(cameraOn);
+		setCall({
+			...call,
+			cameraOn,
+			kind: cameraOn ? "video" : call.kind,
+		});
+	}, [call, media]);
 
 	// Layout preview: outgoing calls that are not wired to signaling still
 	// progress through ringing → connecting → active so every state is visible.
@@ -191,6 +204,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
 			expand,
 			toggleMute,
 			toggleCamera,
+			localStream: media.localStream,
+			mediaError: media.mediaError,
 		}),
 		[
 			acceptCall,
@@ -203,6 +218,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
 			startCall,
 			toggleCamera,
 			toggleMute,
+			media.localStream,
+			media.mediaError,
 		],
 	);
 

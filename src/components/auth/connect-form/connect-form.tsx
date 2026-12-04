@@ -142,7 +142,7 @@ export function ConnectForm() {
 							disabled={connecting}
 							onCheckedChange={(checked) => setRemember(checked === true)}
 						/>
-						Remember password on this device
+						Remember me
 					</label>
 				)}
 			</FieldGroup>

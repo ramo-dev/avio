@@ -12,6 +12,12 @@ without a deprecation period.
 - Profile settings backed by vCard-temp: avatar photo, display name,
   nickname, organization, role, email, time zone, and status message. The
   saved avatar also appears in the account menu.
+- The call screen now captures real camera/microphone media on the active
+  call, shows a live self-view for video, switches an audio call to video,
+  and surfaces media permission failures.
+- The call stage uses floating blurred islands for the header, controls,
+  settings, and side chat. Chat toggles beside the call and sends through
+  OMEMO when the conversation requires encryption.
 - macOS camera and microphone usage descriptions, plus a Settings > Calls
   "Test devices" check that opens `getUserMedia` and shows a local preview.
 - Call layout states: incoming accept/decline, outgoing ringing, active
@@ -58,8 +64,8 @@ without a deprecation period.
   instead of leaving it as "sent".
 
 ### Changed
-- Desktop password saving is now opt-in with "Remember password on this
-  device" on the connect screen, so unsigned builds no longer trigger a
+- Desktop password saving is now opt-in with "Remember me" on the connect
+  screen, so unsigned builds no longer trigger a
   keychain prompt unless asked.
 - "Remember unlock" now keeps OMEMO usable for its 24-hour lifetime and
   disables the 10-minute idle lock; without it, OMEMO still locks after
