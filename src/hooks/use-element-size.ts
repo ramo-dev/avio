@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export function useElementSize<T extends HTMLElement>() {
-	const ref = useRef<T>(null);
+	const [node, setNode] = useState<T | null>(null);
 	const [size, setSize] = useState({ width: 0, height: 0 });
 
 	useEffect(() => {
-		const node = ref.current;
 		if (!node) return;
 
 		const observer = new ResizeObserver((entries) => {
@@ -21,7 +20,7 @@ export function useElementSize<T extends HTMLElement>() {
 
 		observer.observe(node);
 		return () => observer.disconnect();
-	}, []);
+	}, [node]);
 
-	return { ref, ...size };
+	return { ref: setNode, ...size };
 }

@@ -17,6 +17,7 @@ export function OverflowTile({
 			style={style}
 			onClick={onClick}
 			title={`Show ${count} more participants`}
+			aria-label={`Show ${count} more participants`}
 			className={cn(
 				"flex aspect-video flex-col items-center justify-center gap-0.5 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl transition-colors duration-150 hover:border-white/25 focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none",
 				className,

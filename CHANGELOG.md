@@ -43,6 +43,11 @@ without a deprecation period.
 - Before a call is answered, the stage shows the peer or room identity with an
   Avio watermark loader instead of participant tiles. Tiles, focus, and media
   appear only once the call becomes active, for direct and group calls alike.
+- Large calls cap the gallery at nine tiles: eight participants plus a "+N"
+  tile. Clicking it, or the participant counter, opens a searchable
+  participants panel that focuses anyone in the call. The stage now measures
+  again after the waiting screen, so grids respect the header and footer
+  padding instead of clipping at the top.
 - macOS camera and microphone usage descriptions, plus a Settings > Calls
   "Test devices" check that opens `getUserMedia` and shows a local preview.
 - Call layout states: incoming accept/decline, outgoing ringing, active

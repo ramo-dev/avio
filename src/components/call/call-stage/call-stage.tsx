@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CallParticipantsPanel } from "#/components/call/call-participants-panel/call-participants-panel";
 import { CallWaiting } from "#/components/call/call-stage/call-waiting";
 import { FocusStage } from "#/components/call/call-stage/focus-stage";
 import { OverflowTile } from "#/components/call/call-stage/overflow-tile";
@@ -21,9 +22,13 @@ type GridItem =
 export function CallStage({
 	call,
 	localStream,
+	participantsOpen,
+	onParticipantsOpenChange,
 }: {
 	call: CallSession;
 	localStream: MediaStream | null;
+	participantsOpen: boolean;
+	onParticipantsOpenChange: (open: boolean) => void;
 }) {
 	const state = useXmppState();
 	const selfJid = state.account?.bareJid ?? "you@local";
@@ -103,7 +108,7 @@ export function CallStage({
 			<OverflowTile
 				key="overflow"
 				count={fit.overflowCount}
-				onClick={() => setFocusedJid(tiles[fit.visibleCount]?.jid ?? null)}
+				onClick={() => onParticipantsOpenChange(true)}
 				style={
 					measured
 						? {
@@ -116,7 +121,7 @@ export function CallStage({
 		);
 
 	return (
-		<section className="flex h-full items-center justify-center px-3 pt-24 pb-28 md:px-6">
+		<section className="relative flex h-full items-center justify-center px-3 pt-24 pb-28 md:px-6">
 			<div ref={ref} className="flex size-full items-center justify-center">
 				{focused && measured ? (
 					<FocusStage
@@ -152,6 +157,18 @@ export function CallStage({
 					</div>
 				)}
 			</div>
+
+			{participantsOpen && (
+				<CallParticipantsPanel
+					participants={tiles}
+					selfJid={selfJid}
+					onClose={() => onParticipantsOpenChange(false)}
+					onSelect={(jid) => {
+						setFocusedJid(jid);
+						onParticipantsOpenChange(false);
+					}}
+				/>
+			)}
 		</section>
 	);
 }

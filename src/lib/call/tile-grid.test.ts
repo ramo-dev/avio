@@ -43,6 +43,14 @@ describe("computeTileGrid", () => {
 		expect(layout.columns).toBe(2);
 	});
 
+	it("caps a large gallery at 3x3 with an overflow tile", () => {
+		const fit = fitTileGrid({ count: 20, width: 1389, height: 686 });
+		expect(fit.visibleCount).toBe(8);
+		expect(fit.overflowCount).toBe(12);
+		expect(fit.layout.columns).toBe(3);
+		expect(fit.layout.rows).toBe(3);
+	});
+
 	it("folds participants into an overflow tile when tiles get too small", () => {
 		const fit = fitTileGrid({ count: 30, width: 390, height: 596 });
 		expect(fit.overflowCount).toBeGreaterThan(0);

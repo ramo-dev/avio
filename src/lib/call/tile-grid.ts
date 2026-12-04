@@ -95,8 +95,9 @@ export interface VisibleTileGrid {
 }
 
 /**
- * Shrinks the visible participant count until tiles stay legible, reserving
- * one slot for a "+N others" tile. Mirrors Google Meet's gallery overflow.
+ * Caps large galleries at a 3x3 grid, reserving the last slot for a "+N
+ * others" tile. Very small stages shrink the visible count further so tiles
+ * stay legible.
  */
 export function fitTileGrid({
 	count,
@@ -106,6 +107,7 @@ export function fitTileGrid({
 	aspectRatio = VIDEO_ASPECT,
 	maxTileWidth = MAX_TILE_WIDTH,
 	minTileWidth = MIN_TILE_WIDTH,
+	maxSlots = 9,
 }: {
 	count: number;
 	width: number;
@@ -114,6 +116,7 @@ export function fitTileGrid({
 	aspectRatio?: number;
 	maxTileWidth?: number;
 	minTileWidth?: number;
+	maxSlots?: number;
 }): VisibleTileGrid {
 	const total = Math.max(1, Math.floor(count));
 	const full = computeTileGrid({
@@ -125,12 +128,25 @@ export function fitTileGrid({
 		maxTileWidth,
 	});
 
-	if (total <= 2 || full.tileWidth === 0 || full.tileWidth >= minTileWidth) {
+	if (total <= 2 || width <= 0 || height <= 0) {
 		return { layout: full, visibleCount: total, overflowCount: 0 };
 	}
 
-	for (let visible = total - 1; visible >= 2; visible -= 1) {
-		const layout = computeTileGrid({
+	let visible = total <= maxSlots ? total : Math.max(2, maxSlots - 1);
+	let overflow = total - visible;
+	let layout = computeTileGrid({
+		count: visible + (overflow > 0 ? 1 : 0),
+		width,
+		height,
+		gap,
+		aspectRatio,
+		maxTileWidth,
+	});
+
+	while (visible > 2 && layout.tileWidth < minTileWidth) {
+		visible -= 1;
+		overflow = total - visible;
+		layout = computeTileGrid({
 			count: visible + 1,
 			width,
 			height,
@@ -138,21 +154,7 @@ export function fitTileGrid({
 			aspectRatio,
 			maxTileWidth,
 		});
-		if (layout.tileWidth >= minTileWidth) {
-			return { layout, visibleCount: visible, overflowCount: total - visible };
-		}
 	}
 
-	return {
-		layout: computeTileGrid({
-			count: 3,
-			width,
-			height,
-			gap,
-			aspectRatio,
-			maxTileWidth,
-		}),
-		visibleCount: Math.min(2, total),
-		overflowCount: Math.max(0, total - 2),
-	};
+	return { layout, visibleCount: visible, overflowCount: total - visible };
 }

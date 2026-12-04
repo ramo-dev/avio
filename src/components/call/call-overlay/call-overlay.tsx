@@ -9,7 +9,7 @@ import {
 	RiVideoOffLine,
 	RiVideoOnLine,
 } from "@remixicon/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CallChat } from "#/components/call/call-chat/call-chat";
 import { CallControl } from "#/components/call/call-control/call-control";
 import { CallParticipantsBadge } from "#/components/call/call-participants-badge/call-participants-badge";
@@ -52,6 +52,7 @@ export function CallOverlay() {
 	const state = useXmppState();
 	const [chatOpen, setChatOpen] = useState(false);
 	const [settingsOpen, setSettingsOpen] = useState(false);
+	const [participantsOpen, setParticipantsOpen] = useState(false);
 	const [lastCall, setLastCall] = useState<CallSession | null>(null);
 	useEffect(() => {
 		if (call) setLastCall(call);
@@ -59,6 +60,14 @@ export function CallOverlay() {
 	const displayCall = call ?? lastCall;
 	const open = Boolean(call && !call.minimized);
 	const { mounted, visible } = usePresence(open, 240);
+	const callIdRef = useRef<string | null>(null);
+
+	useEffect(() => {
+		const id = call?.id ?? null;
+		if (id === callIdRef.current) return;
+		callIdRef.current = id;
+		setParticipantsOpen(false);
+	}, [call?.id]);
 
 	useEffect(() => {
 		if (!call) return;
@@ -106,7 +115,13 @@ export function CallOverlay() {
 										{session.peerName}
 									</p>
 									{session.group && !incoming && (
-										<CallParticipantsBadge count={participantCount} />
+										<CallParticipantsBadge
+											count={participantCount}
+											onClick={() => {
+												setSettingsOpen(false);
+												setParticipantsOpen((open) => !open);
+											}}
+										/>
 									)}
 								</div>
 								<p className="mt-0.5 text-sm text-white/60 tabular-nums">
@@ -133,7 +148,12 @@ export function CallOverlay() {
 							</div>
 						</header>
 
-						<CallStage call={session} localStream={localStream} />
+						<CallStage
+							call={session}
+							localStream={localStream}
+							participantsOpen={participantsOpen}
+							onParticipantsOpenChange={setParticipantsOpen}
+						/>
 
 						<footer className="absolute inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-6 md:pb-7">
 							{incoming ? (

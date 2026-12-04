@@ -1,4 +1,4 @@
-import { RiPhoneLine, RiVideoOnLine } from "@remixicon/react";
+import { RiGroupLine, RiPhoneLine, RiVideoOnLine } from "@remixicon/react";
 import { CallEventRow } from "#/components/chat/messages/call-event/call-event-row";
 import { SettingRow } from "#/components/settings/setting-row/setting-row";
 import { MediaCheck } from "#/components/settings/settings-calls/media-check";
@@ -19,6 +19,35 @@ const SAMPLE_PARTICIPANTS: CallParticipant[] = [
 	{ jid: "sofia@example.org", name: "Sofia Rossi", cameraOn: true },
 	{ jid: "noah@example.org", name: "Noah Kim", muted: true },
 ];
+
+const CROWD_NAMES = [
+	"Priya Patel",
+	"Lucas Meyer",
+	"Hana Sato",
+	"Diego Alvarez",
+	"Emma Larsen",
+	"Omar Haddad",
+	"Yuki Tanaka",
+	"Chloe Dubois",
+	"Ben Okafor",
+	"Zoe Martin",
+	"Ivan Petrov",
+	"Leila Nasser",
+	"Tom Reed",
+	"Ana Costa",
+	"Kofi Mensah",
+	"Mia Jensen",
+	"Raj Singh",
+	"Elena Popov",
+	"Jack Ryan",
+];
+
+const SAMPLE_CROWD: CallParticipant[] = CROWD_NAMES.map((name, index) => ({
+	jid: `guest-${index + 1}@example.org`,
+	name,
+	muted: index % 4 === 0,
+	cameraOn: index % 3 === 0,
+}));
 
 const SAMPLE_EVENTS: CallEvent[] = [
 	{ direction: "incoming", status: "active" },
@@ -106,6 +135,24 @@ export function SettingsCalls() {
 						>
 							<RiVideoOnLine className="size-4" />
 							Preview group video call
+						</Button>
+						<Button
+							type="button"
+							size="sm"
+							variant="outline"
+							className="gap-1.5"
+							onClick={() => {
+								closeSettings(false);
+								startGroupCall(
+									"standup@conference.example.org",
+									"Design standup",
+									"video",
+									SAMPLE_CROWD,
+								);
+							}}
+						>
+							<RiGroupLine className="size-4" />
+							Preview crowded group (20)
 						</Button>
 					</div>
 				)}
