@@ -91,6 +91,9 @@ function createTestStore() {
 				mimeType: file.type,
 				size: file.size,
 			}),
+			uploadEncrypted: async () => {
+				throw new Error("Encrypted uploads are not used in this test.");
+			},
 		},
 		sessionStore: createMemorySessionStore(),
 		roomInviteStore: createMemoryRoomInviteStore(),

@@ -78,11 +78,21 @@ export function createConversationActions(deps: ConversationActionDeps) {
 	}
 
 	/** Applies a decrypted edit received through OMEMO or MAM replay. */
-	function applyMessageEditById(jid: string, messageId: string, body: string) {
+	function applyMessageEditById(
+		jid: string,
+		messageId: string,
+		body: string,
+		senderJid?: string,
+	) {
 		const state = deps.getState();
 		const conversation = state.conversations[jid];
 		if (!conversation) return;
-		const messages = applyMessageEdit(conversation.messages, messageId, body);
+		const messages = applyMessageEdit(
+			conversation.messages,
+			messageId,
+			body,
+			senderJid,
+		);
 		if (messages === conversation.messages) return;
 		deps.setState({
 			...state,

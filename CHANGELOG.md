@@ -6,6 +6,43 @@ Avio follows [Semantic Versioning](https://semver.org/). Pre-1.0 releases are
 development previews: interfaces, storage formats, and behavior may change
 without a deprecation period.
 
+## [Unreleased]
+
+### Added
+- Desktop builds use the OS notification center through Tauri, with native
+  permission requests and click-to-open routing. Browser notification copy and
+  APIs are no longer used in the shell.
+- Desktop builds keep the XMPP password in the OS keychain and migrate any
+  legacy `sessionStorage` copy on first launch. Ad-hoc/unsigned builds skip the
+  keychain so macOS does not show repeated login-keychain prompts.
+- Pull-request CI now runs lint, typecheck, the rule audit, and the unit suite.
+- Media attachments render in their own flush bubble, edge to edge, with the
+  timestamp overlaid on the media.
+- Remote images, video, and audio load automatically. Encrypted media shows a
+  Retry action after an OMEMO unlock.
+
+### Security
+- Notification previews are no longer written to `localStorage`; only routing
+  metadata is persisted, and the store is cleared when the session ends.
+- XEP-0308 corrections are ignored unless they come from the target message's
+  author.
+- Encrypted attachment downloads enforce the size cap while streaming, reject
+  redirects to private hosts, and require HTTPS.
+- XEP-0363 upload slots must use http(s) without credentials; unreachable
+  upload hosts are named in the failure message.
+- Message send failures reported by the transport now mark the message failed
+  instead of leaving it as "sent".
+
+### Fixed
+- Reconnects reset stale presence, typing, and room occupants.
+- MAM and roster results that resolve after a session was superseded are
+  discarded.
+- Unencrypted attachment messages include the first download URL as a fallback
+  body, so clients that ignore body-less OOB messages still render the file.
+- OMEMO fingerprints hash the raw 32-byte Curve25519 identity key as XEP-0384
+  recommends, instead of the 33-byte libsignal serialization with its `0x05`
+  prefix. Existing fingerprints change and devices must be re-verified once.
+
 ## [0.1.0-dev.0] - 2026-10-29
 
 ### Added

@@ -62,6 +62,7 @@ export function createEncryptedSender(deps: EncryptedSenderDeps) {
 				jid: existing.conversationJid,
 				messageId: existing.id,
 				body: trimmed,
+				senderJid: state.account?.bareJid ?? "",
 			});
 			try {
 				await adapter.sendEncryptedMessage(
@@ -90,6 +91,7 @@ export function createEncryptedSender(deps: EncryptedSenderDeps) {
 				from: accountJid,
 				to: target,
 				body: trimmed,
+				attachments: options?.attachments,
 				replyTo: options?.replyTo,
 				timestamp: now(),
 			}),

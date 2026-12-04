@@ -3,6 +3,7 @@ import {
 	normalizeLinkAttachments,
 	type RawLink,
 } from "#/lib/xmpp/message-attachments";
+import { sameMessageAuthor } from "#/lib/xmpp/message-author";
 import { stableHash } from "#/lib/xmpp/stable-hash";
 import type { MessageAttachment } from "#/types/attachment";
 import type {
@@ -165,7 +166,9 @@ export function shouldShowMessageBody(message: ChatMessage): boolean {
 		message.body.length > 0 &&
 		!message.attachments?.some(
 			(attachment) =>
-				attachment.name === message.body || attachment.url === message.body,
+				attachment.name === message.body ||
+				attachment.url === message.body ||
+				attachment.encryption?.sourceUrl === message.body,
 		)
 	);
 }
@@ -200,6 +203,7 @@ export function applyMessageEdit(
 	messages: ChatMessage[],
 	messageId: string,
 	body: string,
+	senderJid?: string,
 ): ChatMessage[] {
 	const nextBody = body.trim();
 	if (!nextBody) return messages;
@@ -207,6 +211,7 @@ export function applyMessageEdit(
 	const next = messages.map((message) => {
 		if (
 			(message.id !== messageId && message.stanzaId !== messageId) ||
+			(senderJid !== undefined && !sameMessageAuthor(message, senderJid)) ||
 			message.body === nextBody
 		) {
 			return message;

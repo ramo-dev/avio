@@ -40,7 +40,7 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
   stanzas. The snapshot is cleared on logout. Pending: confirm other servers'
   behavior, and replace the snapshot with room MAM once reaction archiving is
   reliable.
-- **Jingle / WebRTC** — use `webrtc-adapter` before creating `RTCPeerConnection`; add audio/video call UI and permission handling.
+- **Jingle / WebRTC** — use `webrtc-adapter` before creating `RTCPeerConnection`; add audio/video call UI and permission handling. Phase 0 is done: `client.ts` disables Jingle call/file-transfer advertising and Stanza's default third-party STUN until the call stack exists.
 - **Screen sharing** — depends on Jingle negotiation.
 
 ## Security and encryption
@@ -54,10 +54,18 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
   and sends only encrypted envelopes, settings/contact UI expose device
   fingerprints and trust (including your other devices), and the composer has a
   per-chat lock. Remaining:
-  forwarding, attachments, and MAM history, and independent audit. Per-chat encryption choices are persisted; locked
+  forwarding and MAM history, and independent audit. Per-chat encryption choices are persisted; locked
   placeholders retry automatically after unlock or device verification;
   outgoing encrypted carbons are decrypted without duplicating the originating
   device's copy.
+- **Encrypted media (XEP-0454)** — 1:1 OMEMO attachments use AES-256-GCM before
+  XEP-0363 upload and carry a strict `aesgcm://` URL in the encrypted body.
+  Media encryption is behind a `MediaCipher` boundary so a future Rust command
+  can replace WebCrypto. Attachments decrypt only after an explicit user click.
+  Remaining: move encryption/download/save into the native shell so plaintext
+  file bytes never enter the webview, use an OS save dialog instead of blob
+  URLs, stream files above the 50 MB WebCrypto cap, render XEP-0454 thumbnails,
+  and replay encrypted media from MAM.
 - **Live OMEMO device-list updates** — device lists are fetched on each encrypted
   send and when contact info opens, so trust works without reconnecting. Add PEP
   subscriptions to surface new/removed devices proactively and avoid discovering
@@ -113,6 +121,10 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
 - **Privacy controls** — receipts and typing indicators are configurable in
   Settings > Chats. Remaining: block list, presence visibility, history
   retention, and clear-local-history.
+- **Media autoload toggle** — remote images, video, and audio now load
+  automatically so bubbles render in place. A Settings > Chats switch should
+  restore click-to-load for readers who do not want to reveal their IP to the
+  sender's file host.
 - **Accounts and connections** — Gajim-style onboarding is implemented:
   XEP-0156 autodiscovery with a discovery panel, conventional-endpoint probing,
   and optional host/port overrides used for WebSocket probing. Remaining:
@@ -135,7 +147,11 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
   `.output/public` with a prerendered `_shell.html`, and `pnpm serve:static`
   serves it with SPA fallback. Remaining: confirm the Tauri webview loads this
   output with no Nitro server.
-- **Secure storage** — replace localStorage session persistence with a Tauri store/keychain adapter.
+- **Secure storage** — the desktop shell keeps the XMPP password in the OS
+  keychain (`keyring`, fixed service `chat.avio.desktop.session`) and migrates
+  any legacy `sessionStorage` copy on first launch. Remaining: move the OMEMO
+  unlock secret to the keychain too (option C above) and purge the keychain
+  entry when the user removes the account.
 - **CSP** — allow the configured `wss://` XMPP hosts and block everything else.
 - **Auto-update and packaging** — after the desktop MVP is signed off.
 

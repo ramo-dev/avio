@@ -46,7 +46,7 @@ export function NotificationItem({
 						</span>
 					</span>
 					<span className="line-clamp-2 text-xs text-muted-foreground">
-						{item.body}
+						{item.body ?? (item.invite ? "Group invitation" : "New message")}
 					</span>
 				</span>
 			</button>

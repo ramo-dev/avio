@@ -1,4 +1,3 @@
-import { RiShareForwardLine } from "@remixicon/react";
 import {
 	type MouseEvent as ReactMouseEvent,
 	type PointerEvent as ReactPointerEvent,
@@ -8,13 +7,8 @@ import {
 	useState,
 } from "react";
 import { toast } from "react-hot-toast";
-import { MessageAttachments } from "#/components/chat/messages/message-attachments/message-attachments";
-import { MessageBubble } from "#/components/chat/messages/message-bubble/message-bubble";
 import { MessageReactions } from "#/components/chat/messages/message-reactions/message-reactions";
-import { MessageReplyQuote } from "#/components/chat/messages/message-reply-quote/message-reply-quote";
-import { MessageDecryptionError } from "#/components/chat/messages/message-row/message-encryption";
-import { MessageEncryptionMarker } from "#/components/chat/messages/message-row/message-encryption-marker";
-import { MessageFooter } from "#/components/chat/messages/message-row/message-footer";
+import { MessageBubbles } from "#/components/chat/messages/message-row/message-bubbles";
 import { MessageToolbar } from "#/components/chat/messages/message-toolbar/message-toolbar";
 import { UserAvatar } from "#/components/common/user-avatar/user-avatar";
 import {
@@ -80,7 +74,21 @@ export function MessageRow({
 			)
 		: message.body;
 	const myReaction = selectUserReactions(message.reactions, currentUserJid)[0];
-	const copyValue = message.body || message.attachments?.[0]?.url || "";
+	const copyValue = message.body || message.attachments?.[0]?.name || "";
+	const mediaAttachments =
+		message.attachments?.filter((attachment) => attachment.kind !== "file") ??
+		[];
+	const fileAttachments =
+		message.attachments?.filter((attachment) => attachment.kind === "file") ??
+		[];
+	const showsBody = shouldShowMessageBody(message);
+	const hasTextContent = Boolean(
+		message.forwarded ||
+			message.replyTo ||
+			message.decryptionError ||
+			showsBody ||
+			fileAttachments.length > 0,
+	);
 	const toolbar =
 		onReply || onReact ? (
 			<MessageToolbar
@@ -234,51 +242,22 @@ export function MessageRow({
 				))}
 			<MessageContent>
 				{showHeader && !outgoing && <MessageHeader>{senderName}</MessageHeader>}
-				<MessageBubble
-					direction={message.direction}
+				<MessageBubbles
+					message={message}
+					senderName={senderName}
+					replyToMessage={replyToMessage}
 					position={position}
 					active={active}
-					actions={toolbar}
+					toolbar={toolbar}
 					actionsOpen={actionsOpen}
-					encryption={<MessageEncryptionMarker message={message} />}
-					footer={
-						showMeta ? (
-							<MessageFooter
-								message={message}
-								onRetry={message.encrypted ? undefined : onRetry}
-							/>
-						) : undefined
-					}
-				>
-					{message.forwarded && (
-						<div className="mb-1 flex items-center gap-1 text-[11px] font-medium opacity-70">
-							<RiShareForwardLine className="size-3" />
-							Forwarded
-						</div>
-					)}
-					{message.replyTo && (
-						<MessageReplyQuote
-							reply={message.replyTo}
-							original={replyToMessage}
-							senderName={senderName}
-							outgoing={outgoing}
-						/>
-					)}
-					{message.decryptionError ? (
-						<MessageDecryptionError
-							reason={message.decryptionError}
-							outgoing={outgoing}
-						/>
-					) : (
-						shouldShowMessageBody(message) && <div>{body}</div>
-					)}
-					{message.attachments && message.attachments.length > 0 && (
-						<MessageAttachments
-							attachments={message.attachments}
-							outgoing={outgoing}
-						/>
-					)}
-				</MessageBubble>
+					showMeta={showMeta}
+					onRetry={onRetry}
+					body={body}
+					showsBody={showsBody}
+					mediaAttachments={mediaAttachments}
+					fileAttachments={fileAttachments}
+					hasTextContent={hasTextContent}
+				/>
 				{message.reactions && (
 					<MessageReactions
 						reactions={message.reactions}

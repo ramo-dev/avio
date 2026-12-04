@@ -73,6 +73,24 @@ export function createComposerSend(options: ComposerSendOptions): () => void {
 			return;
 		}
 
+		if (staged.length > 0 && onSendFiles && !contextActive) {
+			markUploading();
+			try {
+				await onSendFiles(
+					staged.map((item) => item.file),
+					body,
+					setProgress,
+				);
+				clear();
+				setBody("");
+				onContextDone?.();
+				draftBeforeEdit.current = "";
+			} catch {
+				resetUploading();
+			}
+			return;
+		}
+
 		if (encryptionEnabled) {
 			if (omemo.status !== "ready") {
 				toast.error(
@@ -105,24 +123,6 @@ export function createComposerSend(options: ComposerSendOptions): () => void {
 				} else {
 					setFallbackBody(body);
 				}
-			}
-			return;
-		}
-
-		if (staged.length > 0 && onSendFiles && !contextActive) {
-			markUploading();
-			try {
-				await onSendFiles(
-					staged.map((item) => item.file),
-					body,
-					setProgress,
-				);
-				clear();
-				setBody("");
-				onContextDone?.();
-				draftBeforeEdit.current = "";
-			} catch {
-				resetUploading();
 			}
 			return;
 		}

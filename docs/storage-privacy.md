@@ -1,8 +1,9 @@
 # Client-side storage and privacy analysis
 
 Status: analysis (see backlog for actionable follow-ups). Scope: the web client
-only; Tauri packaging replaces this model with the OS keychain. The XMPP
-protocol threat model (server-side message storage, MAM metadata) is covered in
+and the desktop shell; the desktop build keeps the XMPP password in the OS
+keychain instead of `sessionStorage`. The XMPP protocol threat model
+(server-side message storage, MAM metadata) is covered in
 `docs/threat-model.md`; this document covers what a browser leaves behind on a
 device, and who can read it.
 
@@ -11,15 +12,24 @@ device, and who can read it.
 | Key / store | Mechanism | Contents | Sensitivity |
 | --- | --- | --- | --- |
 | `avio.session.v1` | localStorage | Bare JID, resolved endpoints, manual host/port, resource | Low: identifies the account on disk |
-| `avio.session.password.v1` | sessionStorage (per tab) | XMPP password, plaintext | High: the account password |
+| `avio.session.password.v1` | sessionStorage (web, per tab) | XMPP password, plaintext | High: the account password |
+| `chat.avio.desktop.session` | OS keychain (desktop) | XMPP password keyed by bare JID | High, protected by the OS login |
 | `avio.settings.v1`, theme, sound/notification prefs | localStorage | UI preferences | Low |
 | `avio.message-receipts.v1` | localStorage | Per-conversation read-receipt timestamps | Medium: metadata (who read what, when) |
+| `avio.notifications.v1:<account>` | localStorage | Notification metadata only (sender, kind, timestamp, read state); message previews stay in memory | Low: no message text at rest |
+| `avio.chat.preferences.v1:<account>` | localStorage | Per-chat mute and archive choices | Medium: reveals which chats the user hides |
+| `avio:omemo-trust-reminder:<account>:<contact>` | sessionStorage | Dismissed device-trust reminder flag | Low: metadata |
 | `avio.room-invites.v1`, `avio.room-invite-requests.v1` | localStorage | Invite history and pending requests per account | Medium: contact/group metadata |
 | `avio.room.reactions.v1` | sessionStorage snapshot | Who reacted with what, per room | Medium: metadata; cleared on logout |
 | `avio.encryption.preferences.v1` | localStorage | Per-chat OMEMO on/off choices | Medium: reveals which chats are encrypted |
 | `avio-omemo` IndexedDB | IndexedDB | OMEMO device state, session bundles, message keys | High: identity/signal keys |
 | `avio-omemo-unlock` IndexedDB | IndexedDB | Passphrase wrap secret (non-extractable WebCrypto key, 24 h TTL) | High while unlock is remembered |
 | `sidebar` state | `document.cookie` | Sidebar open/closed flag | Negligible |
+
+Notification message previews are intentionally excluded from storage: the
+in-memory copy is shown for the current tab, while the persisted record keeps
+only routing metadata. The account's notification store is cleared when the
+signed-in session ends.
 
 No exact match: audit found **no authentication cookies, no third-party
 scripts, no service worker, and no HTTP-cacheable sensitive data** (the SPA is

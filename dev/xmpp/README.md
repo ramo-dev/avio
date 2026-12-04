@@ -38,6 +38,30 @@ pnpm xmpp:wipe
 This stops the container and removes the Prosody data volume, including the
 test accounts. `pnpm xmpp:up` recreates them.
 
+Encrypted attachments use XEP-0454 and require an HTTPS upload service. This
+dev container exposes `http://upload.localhost:5280/`, so plain attachments
+work but encrypted media refuses to build a key URL. Test encrypted uploads
+against an HTTPS XEP-0363 host or put a TLS reverse proxy in front of the dev
+container.
+
+## Network TLS Prosody
+
+The encrypted upload integration test can target any TLS server that advertises
+XEP-0363 over HTTPS:
+
+```bash
+XMPP_INTEGRATION=1 \
+XMPP_WEBSOCKET_URL=wss://prosody.home/xmpp-websocket \
+XMPP_UPLOAD_JID=alice@prosody.home \
+XMPP_UPLOAD_PASSWORD='…' \
+pnpm test:integration:encrypted
+```
+
+If the server uses a private CA, point Node at it with
+`NODE_EXTRA_CA_CERTS=/path/to/ca.pem`. The test uploads random bytes, fetches
+the ciphertext back, and verifies the AES-GCM round trip. It does not require
+OMEMO or a second account.
+
 ## Integration test
 
 With the container running:

@@ -27,19 +27,20 @@ export function sendForwardedStanza(
 		url: attachment.url,
 		description: attachment.name,
 	}));
+	const body = source.body || links?.[0]?.url || "";
 	const forwarded: StanzaProtocol.Message = {
 		id: source.stanzaId ?? source.id,
 		from: source.from,
 		to: source.to,
 		type: "chat",
-		body: source.body,
+		body,
 		links,
 	};
 	agent.sendMessage({
 		to: bareJid(to),
 		id,
 		type: "chat",
-		body: source.body,
+		body,
 		links,
 		forward: { message: forwarded },
 	});

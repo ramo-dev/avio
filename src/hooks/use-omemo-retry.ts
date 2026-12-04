@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 import { useCallback, useEffect } from "react";
 import type { OmemoAccount } from "#/lib/omemo/account";
 import { omemoErrorMessage } from "#/lib/omemo/errors";
+import { parseEncryptedMediaMessage } from "#/lib/omemo/media";
 import type { OmemoAccountStatus } from "#/types/omemo";
 import type { XmppStore } from "#/types/store";
 
@@ -51,9 +52,11 @@ export function useOmemoRetryMessages({
 					});
 					continue;
 				}
+				const media = parseEncryptedMediaMessage(decrypted.plaintext);
 				store.addMessage({
 					...message,
-					body: decrypted.plaintext,
+					body: media ? "" : decrypted.plaintext,
+					attachments: media?.attachments,
 					trusted: true,
 					decryptionError: undefined,
 					omemoEnvelope: undefined,

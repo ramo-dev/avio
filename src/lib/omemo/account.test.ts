@@ -172,7 +172,7 @@ describe("OmemoAccount", { timeout: 60_000 }, () => {
 		const second = await alice.localFingerprint();
 
 		expect(first).toBe(second);
-		expect(first).toMatch(/^[A-F0-9]{8}( [A-F0-9]{8})+$/);
+		expect(first).toMatch(/^[a-f0-9]{8}( [a-f0-9]{8})+$/);
 		expect(first).not.toMatch(/^[A-Za-z0-9+/=]+$/);
 	});
 
@@ -218,7 +218,7 @@ describe("OmemoAccount", { timeout: 60_000 }, () => {
 		let devices = await alice.listDevices(BOB);
 		expect(devices).toHaveLength(1);
 		expect(devices[0]).toMatchObject({ deviceId: bobDevice, trusted: false });
-		expect(devices[0]?.fingerprint).toMatch(/^[A-F0-9]{8}( [A-F0-9]{8})+$/);
+		expect(devices[0]?.fingerprint).toMatch(/^[a-f0-9]{8}( [a-f0-9]{8})+$/);
 
 		await alice.trustDevice(BOB, bobDevice);
 		devices = await alice.listDevices(BOB);

@@ -3,5 +3,11 @@
   "identifier": "default",
   "description": "Window permissions for the Avio main window. The page gets no filesystem, shell, or HTTP access.",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": [
+    "core:default",
+    "notification:default",
+    "core:window:allow-show",
+    "core:window:allow-unminimize",
+    "core:window:allow-set-focus"
+  ]
 }

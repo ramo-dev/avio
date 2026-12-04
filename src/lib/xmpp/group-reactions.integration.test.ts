@@ -65,7 +65,8 @@ describe.skipIf(!enabled)("group reactions survive a reconnect", () => {
 				bob.getState().conversations[room.jid].messages[0].reactions,
 			).toEqual({ "mary@localhost": ["👍"] });
 
-			await bob.disconnect();
+			// Reconnect in the same tab without the explicit logout path, which
+			// intentionally clears the reaction snapshot.
 			await bob.connect({
 				jid: "lisa@localhost",
 				password: "bob123",

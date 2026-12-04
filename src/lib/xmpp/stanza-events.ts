@@ -131,6 +131,19 @@ export function attachStanzaEvents(
 		});
 	});
 
+	// message:sent fires before the transport write. Only this event reports a
+	// write that actually failed; hibernated stanzas are waiting for resumption
+	// and must not be marked failed.
+	agent.on("stanza:failed", (event) => {
+		if (event.kind !== "message" || !event.stanza.id) return;
+		emit({
+			type: "message-status",
+			id: event.stanza.id,
+			stanzaId: event.stanza.id,
+			status: "failed",
+		});
+	});
+
 	agent.on("receipt", (message) => {
 		emit({
 			type: "message-status",

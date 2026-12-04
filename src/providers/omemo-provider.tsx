@@ -15,12 +15,20 @@ import { useXmppState } from "#/hooks/xmpp/use-xmpp";
 import { OmemoStorageError, omemoErrorMessage } from "#/lib/omemo/errors";
 import { bareJid } from "#/lib/xmpp/jid";
 import { useXmppStore } from "#/providers/xmpp-provider";
+import type { MessageAttachment } from "#/types/attachment";
 import type { ChatMessage } from "#/types/chat";
 import type {
 	OmemoAccountStatus,
 	OmemoDeviceInfo,
 	OmemoMessageContext,
 } from "#/types/omemo";
+
+export interface OmemoSendOptions {
+	/** Local display metadata for an encrypted attachment message. */
+	attachments?: MessageAttachment[];
+	/** Body shown locally when it differs from the encrypted plaintext. */
+	localBody?: string;
+}
 
 export interface OmemoContextValue {
 	status: OmemoAccountStatus;
@@ -40,6 +48,7 @@ export interface OmemoContextValue {
 		jid: string,
 		body: string,
 		context?: OmemoMessageContext,
+		options?: OmemoSendOptions,
 	): Promise<{ message: ChatMessage | null; error?: string }>;
 	sendUnencrypted(jid: string, body: string): Promise<ChatMessage | null>;
 	listDevices(jid: string): Promise<OmemoDeviceInfo[]>;
@@ -97,7 +106,12 @@ export function OmemoProvider({ children }: { children: ReactNode }) {
 	);
 
 	const sendMessage = useCallback(
-		async (jid: string, body: string, context?: OmemoMessageContext) => {
+		async (
+			jid: string,
+			body: string,
+			context?: OmemoMessageContext,
+			options?: OmemoSendOptions,
+		) => {
 			const account = accountRef.current;
 			const accountStatus = account?.status;
 			if (!account || accountStatus !== "ready") {
@@ -119,9 +133,9 @@ export function OmemoProvider({ children }: { children: ReactNode }) {
 				const envelope = await account.encryptFor(jid, body, context);
 				const message = await store.sendEncryptedMessage(
 					jid,
-					body,
+					options?.localBody ?? body,
 					envelope,
-					context,
+					{ ...context, attachments: options?.attachments },
 				);
 				if (!message || message.status === "failed") {
 					toast.error("The encrypted message could not be sent.", {

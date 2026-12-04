@@ -1,5 +1,6 @@
 import type {
 	AttachmentUploader,
+	EncryptedAttachmentUpload,
 	MessageAttachment,
 	UploadService,
 	UploadSlot,
@@ -91,7 +92,13 @@ export type XmppEvent =
 			senderNick?: string;
 			reactions: string[];
 	  }
-	| { type: "edit"; jid: string; messageId: string; body: string }
+	| {
+			type: "edit";
+			jid: string;
+			messageId: string;
+			body: string;
+			senderJid: string;
+	  }
 	| { type: "history"; messages: ChatMessage[] }
 	| { type: "room"; room: RoomState }
 	| {
@@ -139,6 +146,8 @@ export interface SendMessageOptions {
 	replyTo?: MessageReply;
 	editId?: string;
 	unencryptedFallback?: boolean;
+	/** Local display metadata for an encrypted attachment message. */
+	attachments?: MessageAttachment[];
 }
 
 export interface RoomInfo {
@@ -151,7 +160,6 @@ export type RoomPreviewResult =
 	| { status: "ok"; messages: ChatMessage[] }
 	| { status: "restricted" }
 	| { status: "unavailable" };
-
 export interface XmppAdapter {
 	connect(credentials: ConnectCredentials): Promise<void>;
 	disconnect(): Promise<void>;
@@ -235,6 +243,10 @@ export interface XmppStore {
 		file: File,
 		onProgress?: (percent: number) => void,
 	): Promise<MessageAttachment>;
+	uploadEncryptedAttachment(
+		file: File,
+		onProgress?: (percent: number) => void,
+	): Promise<EncryptedAttachmentUpload>;
 	retryMessage(messageId: string): Promise<void>;
 	toggleReaction(to: string, messageId: string, emoji: string): Promise<void>;
 	forwardMessage(to: string, message: ChatMessage): Promise<ChatMessage | null>;
@@ -246,7 +258,12 @@ export interface XmppStore {
 	markAllRead(): void;
 	deleteConversation(jid: string): void;
 	deleteMessage(jid: string, messageId: string): void;
-	applyMessageEdit(jid: string, messageId: string, body: string): void;
+	applyMessageEdit(
+		jid: string,
+		messageId: string,
+		body: string,
+		senderJid?: string,
+	): void;
 	addContact(jid: string): Promise<void>;
 	acceptSubscription(jid: string): Promise<void>;
 	createGroupChat(name: string, memberJids: string[]): Promise<RoomInfo>;
@@ -264,8 +281,8 @@ export interface SessionStore {
 	savePassword(password: string): void;
 	clearPassword(): void;
 	clear(): void;
+	/** Resolves once the async OS keychain backend is ready. */ ready?(): Promise<void>;
 }
-
 export interface XmppStoreDeps {
 	adapter: XmppAdapter;
 	uploader: AttachmentUploader;

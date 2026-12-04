@@ -10,4 +10,4 @@ Use the shadcn CLI for UI primitives:
 pnpm dlx shadcn@latest add <component>
 ```
 
-This project uses the Base UI shadcn registry (`base-nova`) and Remix Icon, not Radix or Lucide.
+This project uses the Base UI shadcn registry (`base-vega`) and Remix Icon, not Radix or Lucide.

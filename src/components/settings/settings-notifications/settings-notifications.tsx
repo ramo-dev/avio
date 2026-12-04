@@ -1,45 +1,67 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { SettingRow } from "#/components/settings/setting-row/setting-row";
 import { SettingsSection } from "#/components/settings/settings-section/settings-section";
 import { Switch } from "#/components/ui/switch";
 import { useSettings } from "#/hooks/use-settings";
+import { isDesktopShell } from "#/lib/platform/desktop-shell";
+import {
+	type SystemNotificationPermission,
+	systemNotifications,
+} from "#/lib/platform/notifications";
 import {
 	setNotificationPreviews,
 	setNotificationsEnabled,
 } from "#/lib/settings/preferences";
 
-type PermissionState = NotificationPermission | "unsupported";
-
 export function SettingsNotifications() {
 	const { notifications } = useSettings();
-	const [permission, setPermission] = useState<PermissionState>(() =>
-		typeof Notification === "undefined"
-			? "unsupported"
-			: Notification.permission,
-	);
+	const [permission, setPermission] =
+		useState<SystemNotificationPermission>("prompt");
+
+	useEffect(() => {
+		let active = true;
+		function refresh() {
+			void systemNotifications.permission().then((next) => {
+				if (!active) return;
+				setPermission(next);
+				if (next === "denied") setNotificationsEnabled(false);
+			});
+		}
+		refresh();
+		window.addEventListener("focus", refresh);
+		document.addEventListener("visibilitychange", refresh);
+		return () => {
+			active = false;
+			window.removeEventListener("focus", refresh);
+			document.removeEventListener("visibilitychange", refresh);
+		};
+	}, []);
 
 	async function toggleEnabled(enabled: boolean) {
 		if (!enabled) {
 			setNotificationsEnabled(false);
 			return;
 		}
-		if (typeof Notification === "undefined") {
-			toast.error("This browser does not support notifications.");
+		const current = await systemNotifications.permission();
+		if (current === "unsupported") {
+			toast.error("Notifications are not available in this build.");
 			return;
 		}
-		if (Notification.permission === "denied") {
-			toast.error("Notifications are blocked in your browser settings.");
+		if (current === "denied") {
+			toast.error(blockedMessage());
 			return;
 		}
 
 		const next =
-			Notification.permission === "granted"
-				? "granted"
-				: await Notification.requestPermission();
+			current === "granted" ? "granted" : await systemNotifications.request();
 		setPermission(next);
 		if (next !== "granted") {
-			toast.error("Notification permission was not granted.");
+			toast.error(
+				next === "denied"
+					? blockedMessage()
+					: "Notification permission was not granted.",
+			);
 			return;
 		}
 		setNotificationsEnabled(true);
@@ -77,15 +99,25 @@ export function SettingsNotifications() {
 	);
 }
 
-function permissionText(permission: PermissionState): string {
+function blockedMessage(): string {
+	return isDesktopShell()
+		? "Notifications are blocked in System Settings → Notifications → Avio."
+		: "Notifications are blocked in your browser settings.";
+}
+
+function permissionText(permission: SystemNotificationPermission): string {
 	if (permission === "granted") {
-		return "Notifications are allowed. Muted chats stay quiet.";
+		return isDesktopShell()
+			? "Notifications are enabled. If they do not appear, allow Avio in System Settings → Notifications."
+			: "Notifications are allowed. Muted chats stay quiet.";
 	}
 	if (permission === "denied") {
-		return "Blocked in browser settings. Allow notifications for this site to enable them.";
+		return blockedMessage();
 	}
 	if (permission === "unsupported") {
-		return "This browser does not expose the Notification API.";
+		return isDesktopShell()
+			? "Native notifications are not available in this build."
+			: "This browser does not expose the Notification API.";
 	}
 	return "You will be asked for permission when you enable this.";
 }

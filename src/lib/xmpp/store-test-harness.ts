@@ -104,6 +104,23 @@ export function createStoreHarness(
 				mimeType: file.type,
 				size: file.size,
 			})),
+			uploadEncrypted: vi.fn(async (file: File) => ({
+				body: `aesgcm://cdn.example.com/file.png#${"0".repeat(24)}${"0".repeat(64)}`,
+				attachment: {
+					id: "attachment-encrypted-1",
+					url: "https://cdn.example.com/file.png",
+					name: file.name,
+					kind: "image" as const,
+					mimeType: file.type,
+					size: file.size,
+					encryption: {
+						scheme: "aesgcm" as const,
+						iv: "0".repeat(24),
+						key: "0".repeat(64),
+						sourceUrl: `aesgcm://cdn.example.com/file.png#${"0".repeat(24)}${"0".repeat(64)}`,
+					},
+				},
+			})),
 		},
 		sessionStore,
 		roomInviteStore,

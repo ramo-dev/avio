@@ -2,6 +2,7 @@ import { type RefObject, useCallback, useEffect } from "react";
 import type { OmemoAccount } from "#/lib/omemo/account";
 import { omemoErrorMessage } from "#/lib/omemo/errors";
 import { createIncomingEncryptedMessage } from "#/lib/omemo/incoming";
+import { parseEncryptedMediaMessage } from "#/lib/omemo/media";
 import type { XmppEvent, XmppStore } from "#/types/store";
 
 type OmemoMessageEvent = Extract<XmppEvent, { type: "omemo-message" }>;
@@ -39,17 +40,22 @@ export function useOmemoIncoming({
 					});
 					return;
 				}
+				const media = parseEncryptedMediaMessage(decrypted.plaintext);
 				if (decrypted.editId) {
-					store.applyMessageEdit(
-						event.jid,
-						decrypted.editId,
-						decrypted.plaintext,
-					);
+					if (!media) {
+						store.applyMessageEdit(
+							event.jid,
+							decrypted.editId,
+							decrypted.plaintext,
+							event.from,
+						);
+					}
 					return;
 				}
 				store.addMessage({
 					...message,
-					body: decrypted.plaintext,
+					body: media ? "" : decrypted.plaintext,
+					attachments: media?.attachments,
 					replyTo: decrypted.replyTo,
 					trusted: true,
 					decryptionError: undefined,

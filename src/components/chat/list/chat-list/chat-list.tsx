@@ -104,8 +104,6 @@ export function ChatList() {
 				onMarkUnread={(jid) => actions.markConversationUnread(jid)}
 				onDelete={handleDelete}
 			/>
-
-			{/*<ConnectionFooter />*/}
 		</div>
 	);
 }

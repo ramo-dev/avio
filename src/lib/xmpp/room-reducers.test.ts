@@ -79,7 +79,7 @@ describe("room reducers", () => {
 		);
 	});
 
-	it("keeps known occupants when an empty room snapshot arrives", () => {
+	it("clears occupants when a joining snapshot starts a new epoch", () => {
 		let state = reduceEvent(createInitialState(), { type: "room", room });
 		for (const nick of ["alice", "bob"]) {
 			state = reduceEvent(state, {
@@ -99,10 +99,7 @@ describe("room reducers", () => {
 			room: { ...room, occupants: {}, membership: "joining" },
 		});
 
-		expect(Object.keys(state.rooms[room.jid]?.occupants ?? {})).toEqual([
-			"alice",
-			"bob",
-		]);
+		expect(state.rooms[room.jid]?.occupants).toEqual({});
 	});
 
 	it("marks a declined invitation", () => {

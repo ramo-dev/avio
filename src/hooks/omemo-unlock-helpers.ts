@@ -22,9 +22,10 @@ export async function rememberUnlockKey(
 	try {
 		await store.save(accountJid, { type: "key", key });
 	} catch {
-		toast.error("Could not remember OMEMO unlock on this device.", {
-			id: "omemo-unlock-remember",
-		});
+		toast.error(
+			"This device could not save the unlock key. You'll need the OMEMO passphrase after restart.",
+			{ id: "omemo-unlock-remember" },
+		);
 	}
 }
 

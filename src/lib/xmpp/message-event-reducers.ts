@@ -41,6 +41,7 @@ export function reduceEdit(
 		conversation.messages,
 		event.messageId,
 		event.body,
+		event.senderJid,
 	);
 	if (messages === conversation.messages) return state;
 	return {

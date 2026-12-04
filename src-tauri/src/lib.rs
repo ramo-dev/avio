@@ -1,14 +1,22 @@
+mod keychain;
 mod navigation;
 
 use tauri::{
-    webview::NewWindowResponse, window::Color, AppHandle, Config, Theme, Url, WebviewUrl,
-    WebviewWindowBuilder,
+    AppHandle, Config, Theme, Url, WebviewUrl, WebviewWindowBuilder, webview::NewWindowResponse,
+    window::Color,
 };
 use tauri_plugin_opener::OpenerExt;
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![
+            keychain::keychain_available,
+            keychain::keychain_set,
+            keychain::keychain_get,
+            keychain::keychain_delete,
+        ])
         .setup(|app| {
             let dev_origin = dev_origin(app.config());
             let navigation_app = app.handle().clone();

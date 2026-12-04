@@ -119,6 +119,12 @@ export function ConversationView({
 			});
 			return;
 		}
+		if (message.attachments?.some((attachment) => attachment.encryption)) {
+			toast.error("Encrypted attachments cannot be edited.", {
+				id: "omemo-context",
+			});
+			return;
+		}
 		setReplyTo(null);
 		setEditing(message);
 	}

@@ -100,6 +100,7 @@ export function createStanzaAdapter(): XmppAdapter {
 				if (!isCurrent()) return;
 				reconnect.reset();
 				clearPending();
+				const sessionAccount = accountBareJid;
 				emit({ type: "connection", status: "connected", jid: accountBareJid });
 				agent.sendPresence();
 				void agent.enableCarbons().catch(() => undefined);
@@ -107,9 +108,11 @@ export function createStanzaAdapter(): XmppAdapter {
 				void agent
 					.searchHistory({ paging: { max: 50, before: "" } })
 					.then((history) => {
-						const messages = mapHistory(history, accountBareJid);
+						// A superseded session must not replay another account's history.
+						if (!isCurrent() || accountBareJid !== sessionAccount) return;
+						const messages = mapHistory(history, sessionAccount);
 						if (messages.length > 0) emit({ type: "history", messages });
-						for (const event of mapHistoryActions(history, accountBareJid)) {
+						for (const event of mapHistoryActions(history, sessionAccount)) {
 							emit(event);
 						}
 					})
@@ -202,6 +205,16 @@ export function createStanzaAdapter(): XmppAdapter {
 				chatMarkers: true,
 				timeout: 20,
 				softwareVersion: { name: "Avio", version: __APP_VERSION__ },
+				jingle: {
+					// Calls are not implemented yet. Do not advertise Jingle and do
+					// not fall back to Stanza's default third-party STUN server.
+					hasRTCPeerConnection: false,
+					advertiseAudio: false,
+					advertiseVideo: false,
+					advertiseFileTransfer: false,
+					iceServers: [],
+					trickleIce: true,
+				},
 			});
 
 			client = agent;

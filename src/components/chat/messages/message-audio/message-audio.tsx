@@ -1,12 +1,13 @@
-import {
-	RiDownloadLine,
-	RiErrorWarningLine,
-	RiMusicLine,
-} from "@remixicon/react";
-import { useRef, useState } from "react";
+import { RiErrorWarningLine, RiMusicLine } from "@remixicon/react";
+import { useRef } from "react";
 import { MediaControls } from "#/components/chat/messages/media-controls/media-controls";
-import { MediaPlaceholder } from "#/components/chat/messages/media-placeholder/media-placeholder";
+import {
+	AttachmentDownload,
+	AttachmentError,
+	AttachmentLoading,
+} from "#/components/chat/messages/message-attachments/attachment-status";
 import { Card } from "#/components/ui/card";
+import { useAttachmentBlob } from "#/hooks/use-attachment-blob";
 import { useMediaPlayer } from "#/hooks/use-media-player";
 import { formatBytes } from "#/lib/chat/attachments";
 import type { MessageAttachment } from "#/types/attachment";
@@ -17,16 +18,24 @@ export function MessageAudio({
 	attachment: MessageAttachment;
 }) {
 	const mediaRef = useRef<HTMLAudioElement>(null);
-	const [revealed, setRevealed] = useState(false);
-	const player = useMediaPlayer(mediaRef, attachment.url, revealed);
+	const {
+		src,
+		loading,
+		error: decryptError,
+		reload,
+	} = useAttachmentBlob(attachment, true);
+	const player = useMediaPlayer(mediaRef, src ?? "", Boolean(src));
 
-	if (!revealed) {
+	if (loading) {
+		return <AttachmentLoading name={attachment.name} size={attachment.size} />;
+	}
+
+	if (decryptError || !src) {
 		return (
-			<MediaPlaceholder
-				kind="audio"
+			<AttachmentError
 				name={attachment.name}
-				size={attachment.size}
-				onLoad={() => setRevealed(true)}
+				message="Could not decrypt this audio."
+				onRetry={reload}
 			/>
 		);
 	}
@@ -41,12 +50,7 @@ export function MessageAudio({
 				size="sm"
 				className="w-full max-w-sm gap-2 border-border/60 bg-background p-2.5 text-foreground shadow-none"
 			>
-				<audio
-					ref={mediaRef}
-					src={attachment.url}
-					preload="metadata"
-					className="hidden"
-				>
+				<audio ref={mediaRef} src={src} preload="metadata" className="hidden">
 					<track kind="captions" />
 				</audio>
 
@@ -60,16 +64,11 @@ export function MessageAudio({
 							{formatBytes(attachment.size) || "Audio"}
 						</p>
 					</div>
-					<a
-						href={attachment.url}
-						download={attachment.name}
-						target="_blank"
-						rel="noreferrer"
-						aria-label={`Download ${attachment.name}`}
+					<AttachmentDownload
+						attachment={attachment}
+						label={`Download ${attachment.name}`}
 						className="grid size-8 shrink-0 place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-					>
-						<RiDownloadLine className="size-4" />
-					</a>
+					/>
 				</div>
 
 				{player.error ? (

@@ -18,6 +18,7 @@ export async function restoreSavedSession({
 		return;
 	}
 
+	await sessionStore.ready?.();
 	const session = sessionStore.load();
 	const password = sessionStore.loadPassword();
 	if (!session || !password) {

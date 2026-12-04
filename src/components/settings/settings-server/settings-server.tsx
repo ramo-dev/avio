@@ -1,5 +1,6 @@
 import { RiRefreshLine } from "@remixicon/react";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import { SettingsSection } from "#/components/settings/settings-section/settings-section";
 import { Button } from "#/components/ui/button";
 import { useXmppActions } from "#/hooks/xmpp/use-xmpp";
@@ -18,23 +19,22 @@ export function SettingsServer() {
 	const actions = useXmppActions();
 	const [loading, setLoading] = useState(true);
 	const [refreshing, setRefreshing] = useState(false);
-	const [error, setError] = useState<string | null>(null);
 	const [capabilities, setCapabilities] = useState<ServerCapabilities | null>(
 		null,
 	);
 
 	const load = useCallback(
 		async ({ isRefresh }: { isRefresh: boolean }) => {
-			setError(null);
 			if (isRefresh) setRefreshing(true);
 			else setLoading(true);
 			try {
 				setCapabilities(await actions.getServerCapabilities());
 			} catch (cause) {
-				setError(
+				toast.error(
 					cause instanceof Error
 						? cause.message
 						: "Could not query server capabilities.",
+					{ id: "server-capabilities" },
 				);
 			} finally {
 				setLoading(false);
@@ -58,14 +58,7 @@ export function SettingsServer() {
 			description="Capabilities detected from your XMPP server."
 		>
 			<div className="space-y-6">
-				<div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-					{error ? (
-						<p className="text-sm text-destructive">{error}</p>
-					) : (
-						<p className="text-sm text-muted-foreground">
-							Capabilities detected from your XMPP server.
-						</p>
-					)}
+				<div className="flex justify-end">
 					<Button
 						type="button"
 						variant="outline"

@@ -30,7 +30,9 @@ connected -> disconnected (manual)
 - Reconnect uses exponential backoff with jitter (`lib/xmpp/backoff.ts`), one timer,
   one in-flight attempt, and a five-attempt limit (`lib/xmpp/reconnect.ts`).
 - Auth and stream errors are terminal. Manual disconnect cancels pending reconnects.
-- Stream management and resumption are enabled.
+- Stream management acks are enabled, but a reconnect builds a fresh stream, so
+  resumption is not used. A stanza the transport rejects is surfaced as a failed
+  message instead of staying "sent".
 
 ## Store
 
@@ -58,13 +60,14 @@ Updates are immutable. Selectors in `lib/xmpp/selectors.ts` derive sidebar summa
 - The store is created during render but never opens a socket during SSR.
 - `connect()` dynamically imports the stanza adapter, so `stanza` is not evaluated on the server.
 - `MessageScroller` and Base UI portals run only in the browser.
-- Session persistence stores JID and transport URLs in `localStorage`. A tab-scoped password lives in `sessionStorage` so refresh can restore the session; it is cleared on logout and auth failure.
+- Session persistence stores JID and transport URLs in `localStorage`. On the web a tab-scoped password lives in `sessionStorage`; the desktop shell keeps it in the OS keychain and migrates any legacy web copy on first launch. Both are cleared on logout and auth failure.
 - On session start the adapter loads the latest 50 MAM messages so the chat list and open conversation survive a refresh.
 - Presence is aggregated per resource, so a contact stays online while any of their resources is available.
 
 ## Tauri readiness
 
 - `lib/xmpp` has no DOM dependency.
-- Storage is behind `SessionStore`; a Tauri keychain/store adapter can replace the web one.
+- Storage is behind `SessionStore`; `createSessionStore` selects the OS-keychain adapter in the desktop shell and the sessionStorage adapter on the web.
+- XEP-0454 media encryption is behind `MediaCipher` (`src/lib/omemo/media-cipher.ts`). The web build installs WebCrypto; the native build can install a Rust implementation and move fetch/decrypt/save into the shell so plaintext file bytes never enter the webview.
 - `webrtc-adapter` is installed but not imported until Jingle/WebRTC work starts.
 - The app must remain compatible with a static/SPA build before packaging.

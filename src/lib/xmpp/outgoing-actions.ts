@@ -73,6 +73,7 @@ export function createOutgoingActions(deps: OutgoingActionDeps) {
 				jid: existing.conversationJid,
 				messageId: existing.id,
 				body: trimmed,
+				senderJid: state.account?.bareJid ?? "",
 			});
 			try {
 				await adapter.sendMessage({
@@ -96,6 +97,11 @@ export function createOutgoingActions(deps: OutgoingActionDeps) {
 
 		if (!trimmed && (!attachments || attachments.length === 0)) return null;
 
+		// XEP-0066 clients often ignore a body-less message. Use the first
+		// attachment URL as the fallback body so every client has something to
+		// render, while Avio hides it when the attachment is shown.
+		const fallbackBody = attachments?.[0]?.url ?? "";
+		const messageBody = trimmed || fallbackBody;
 		const accountJid = state.account?.bareJid ?? state.connection.jid ?? "";
 		const id = `local-${idFactory()}`;
 		const message = createOutgoingMessage({
@@ -103,7 +109,7 @@ export function createOutgoingActions(deps: OutgoingActionDeps) {
 			conversationJid: bareJid(to),
 			from: accountJid,
 			to: bareJid(to),
-			body: trimmed,
+			body: messageBody,
 			attachments,
 			replyTo: options?.replyTo,
 			timestamp: now(),
@@ -115,7 +121,7 @@ export function createOutgoingActions(deps: OutgoingActionDeps) {
 		try {
 			await adapter.sendMessage({
 				to: bareJid(to),
-				body: trimmed,
+				body: messageBody,
 				id,
 				type,
 				attachments,

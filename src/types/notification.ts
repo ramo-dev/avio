@@ -7,7 +7,8 @@ export interface StoredNotification {
 	jid: string;
 	kind: ConversationKind;
 	name: string;
-	body: string;
+	/** Preview kept in memory for this tab only; never written to storage. */
+	body?: string;
 	timestamp: number;
 	read: boolean;
 	invite?: boolean;

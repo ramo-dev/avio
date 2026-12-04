@@ -134,6 +134,7 @@ describe("xmpp store", () => {
 			jid: "bob@example.com",
 			messageId: "local-fixed",
 			body: "Updated",
+			senderJid: "alice@example.com",
 		});
 		const message =
 			store.getState().conversations["bob@example.com"]?.messages[0];
@@ -240,8 +241,9 @@ describe("xmpp store", () => {
 			attachment,
 		]);
 
-		expect(message?.body).toBe("");
+		expect(message?.body).toBe("https://cdn.example.com/file.png");
 		expect(message?.attachments?.[0]?.name).toBe("note.txt");
+		expect(sent[0]?.body).toBe("https://cdn.example.com/file.png");
 		expect(sent[0]?.attachments?.[0]?.url).toBe(
 			"https://cdn.example.com/file.png",
 		);

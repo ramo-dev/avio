@@ -46,7 +46,10 @@ mod tests {
     #[test]
     fn remote_pages_are_not_app_urls() {
         assert!(!is_app_url(&url("https://example.com/"), None));
-        assert!(!is_app_url(&url("http://tauri.localhost.example.com/"), None));
+        assert!(!is_app_url(
+            &url("http://tauri.localhost.example.com/"),
+            None
+        ));
     }
 
     #[test]

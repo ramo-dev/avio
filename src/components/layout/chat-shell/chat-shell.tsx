@@ -56,9 +56,9 @@ function ChatShellFrame({
 	}, [close, pathname]);
 
 	return (
-		<div className="h-dvh w-full overflow-hidden bg-accent/20 md:p-2">
+		<div className="h-dvh w-full overflow-hidden bg-accent/20">
 			<div className="mx-auto flex h-full w-full max-w-[1600px] overflow-hidden">
-				<div className="flex min-w-0 flex-1 overflow-hidden md:rounded-lg md:border border-border bg-card">
+				<div className="flex min-w-0 flex-1 overflow-hidden bg-card">
 					{showRail && <IconRail onAction={close} />}
 					<div className="flex min-w-0 flex-1 overflow-hidden">{children}</div>
 				</div>

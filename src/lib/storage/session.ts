@@ -1,12 +1,14 @@
+import { isDesktopShell } from "#/lib/platform/desktop-shell";
+import { createDesktopSessionStore } from "#/lib/storage/desktop-session";
 import type { StoredSession } from "#/types/storage";
 import type { SessionStore } from "#/types/store";
 
 const STORAGE_KEY = "avio.session.v1";
 // Tab-scoped password restore. This is cleared on logout and auth failure.
-// It is never written to localStorage; Tauri will use the OS keychain instead.
+// It is never written to localStorage; the desktop shell uses the OS keychain.
 const PASSWORD_KEY = "avio.session.password.v1";
 
-export function createSessionStore(): SessionStore {
+export function createWebSessionStore(): SessionStore {
 	let memory: StoredSession | null = null;
 	let memoryPassword: string | null = null;
 
@@ -99,6 +101,12 @@ export function createSessionStore(): SessionStore {
 	}
 
 	return { load, save, loadPassword, savePassword, clearPassword, clear };
+}
+
+/** Picks the OS keychain on desktop and tab-scoped storage on the web. */
+export function createSessionStore(): SessionStore {
+	const base = createWebSessionStore();
+	return isDesktopShell() ? createDesktopSessionStore(base) : base;
 }
 
 export function createMemorySessionStore(

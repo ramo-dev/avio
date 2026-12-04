@@ -40,6 +40,28 @@ describe("notification store", () => {
 		]);
 	});
 
+	it("keeps message previews out of localStorage", () => {
+		const account = "preview@example.com";
+		addNotification(account, note("m1", { body: "very-private-body" }));
+
+		const raw =
+			window.localStorage.getItem(`avio.notifications.v1:${account}`) ?? "";
+		expect(raw).not.toContain("very-private-body");
+		expect(getNotifications(account)[0]?.body).toBe("very-private-body");
+	});
+
+	it("strips previews persisted by older builds", () => {
+		const account = "legacy@example.com";
+		const key = `avio.notifications.v1:${account}`;
+		window.localStorage.setItem(
+			key,
+			JSON.stringify([note("m1", { body: "legacy-preview" })]),
+		);
+
+		expect(getNotifications(account)[0]?.body).toBeUndefined();
+		expect(window.localStorage.getItem(key)).not.toContain("legacy-preview");
+	});
+
 	it("marks one or all notifications read", () => {
 		const account = "read@example.com";
 		addNotification(account, note("m1"));

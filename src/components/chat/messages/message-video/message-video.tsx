@@ -1,12 +1,13 @@
-import {
-	RiDownloadLine,
-	RiErrorWarningLine,
-	RiPlayFill,
-} from "@remixicon/react";
-import { useRef, useState } from "react";
+import { RiErrorWarningLine, RiPlayFill } from "@remixicon/react";
+import { useRef } from "react";
 import { MediaControls } from "#/components/chat/messages/media-controls/media-controls";
-import { MediaPlaceholder } from "#/components/chat/messages/media-placeholder/media-placeholder";
+import {
+	AttachmentDownload,
+	AttachmentError,
+	AttachmentLoading,
+} from "#/components/chat/messages/message-attachments/attachment-status";
 import { Card } from "#/components/ui/card";
+import { useAttachmentBlob } from "#/hooks/use-attachment-blob";
 import { useMediaPlayer } from "#/hooks/use-media-player";
 import { formatBytes } from "#/lib/chat/attachments";
 import { cn } from "#/lib/utils";
@@ -14,20 +15,30 @@ import type { MessageAttachment } from "#/types/attachment";
 
 export function MessageVideo({
 	attachment,
+	flush = false,
 }: {
 	attachment: MessageAttachment;
+	flush?: boolean;
 }) {
 	const mediaRef = useRef<HTMLVideoElement>(null);
-	const [revealed, setRevealed] = useState(false);
-	const player = useMediaPlayer(mediaRef, attachment.url, revealed);
+	const {
+		src,
+		loading,
+		error: decryptError,
+		reload,
+	} = useAttachmentBlob(attachment, true);
+	const player = useMediaPlayer(mediaRef, src ?? "", Boolean(src));
 
-	if (!revealed) {
+	if (loading) {
+		return <AttachmentLoading name={attachment.name} size={attachment.size} />;
+	}
+
+	if (decryptError || !src) {
 		return (
-			<MediaPlaceholder
-				kind="video"
+			<AttachmentError
 				name={attachment.name}
-				size={attachment.size}
-				onLoad={() => setRevealed(true)}
+				message="Could not decrypt this video."
+				onRetry={reload}
 			/>
 		);
 	}
@@ -51,17 +62,14 @@ export function MessageVideo({
 		>
 			<Card
 				size="sm"
-				className="w-full max-w-md gap-0 overflow-hidden border-border/60 bg-background p-0 text-foreground shadow-none"
+				className={cn(
+					"w-full gap-0 overflow-hidden bg-background p-0 text-foreground shadow-none",
+					flush ? "max-w-none border-0" : "max-w-md border-border/60",
+				)}
 			>
 				{player.error ? (
 					<div className="flex flex-col gap-2 p-3">
-						<a
-							href={attachment.url}
-							download={attachment.name}
-							target="_blank"
-							rel="noreferrer"
-							className="flex min-w-0 items-center gap-2"
-						>
+						<div className="flex min-w-0 items-center gap-2">
 							<span className="grid size-8 shrink-0 place-items-center rounded bg-muted text-muted-foreground">
 								<RiErrorWarningLine className="size-4" />
 							</span>
@@ -73,19 +81,25 @@ export function MessageVideo({
 									Playback unavailable
 								</span>
 							</span>
-							<RiDownloadLine className="size-4 shrink-0 text-muted-foreground" />
-						</a>
+							<AttachmentDownload
+								attachment={attachment}
+								className="grid size-7 shrink-0 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+							/>
+						</div>
 					</div>
 				) : (
 					<>
 						<div className="relative bg-black">
 							<video
 								ref={mediaRef}
-								src={attachment.url}
+								src={src}
 								preload="metadata"
 								playsInline
 								aria-label={attachment.name}
-								className="max-h-72 w-full object-contain"
+								className={cn(
+									"w-full object-contain",
+									flush ? "max-h-[420px]" : "max-h-72",
+								)}
 							>
 								<track kind="captions" />
 							</video>
@@ -124,16 +138,11 @@ export function MessageVideo({
 							<span className="shrink-0 text-xs text-muted-foreground">
 								{formatBytes(attachment.size) || "Video"}
 							</span>
-							<a
-								href={attachment.url}
-								download={attachment.name}
-								target="_blank"
-								rel="noreferrer"
-								aria-label={`Download ${attachment.name}`}
+							<AttachmentDownload
+								attachment={attachment}
+								label={`Download ${attachment.name}`}
 								className="grid size-7 shrink-0 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
-							>
-								<RiDownloadLine className="size-3.5" />
-							</a>
+							/>
 						</div>
 					</>
 				)}

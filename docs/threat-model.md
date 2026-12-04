@@ -12,7 +12,7 @@ transport, not message contents. OMEMO is experimental and unaudited.
 
 | Asset | Where it lives | Protection |
 | --- | --- | --- |
-| XMPP password | `sessionStorage` (tab only) | Cleared on logout and auth failure. Never `localStorage`. |
+| XMPP password | Web: `sessionStorage` (tab only). Desktop: OS keychain (`chat.avio.desktop.session`). | Cleared on logout and auth failure. Never `localStorage`. |
 | JID, transport URLs, resource | `localStorage` | Not secret. |
 | OMEMO identity and session keys | IndexedDB `avio-omemo`, as an envelope | AES-GCM under a PBKDF2 key (600,000 iterations), with the account JID and KDF metadata bound as AAD. |
 | OMEMO passphrase | User memory only | Never stored. New passphrases must be at least 12 characters and not common or repetitive. |
@@ -50,7 +50,7 @@ Trust boundaries:
 | T2 | Malicious or curious server reads non-OMEMO messages | None by design. Transport encryption only. | High for non-OMEMO chats. Users must opt into OMEMO per chat, and it is off by default. |
 | T3 | Malicious server or contact spoofs roster, presence, or invites | Invites are inviter-only and visible only to the inviter; members-only rooms; invite state reconciled through MUC member queries. | Server controls roster and presence. A spoofed invite can still show a preview until the user declines. |
 | T4 | Contact sends HTML or script in a message body | Bodies render as text through React. Only `dangerouslySetInnerHTML` is in the vendored chart component, and it interpolates theme colors only. | Low. |
-| T5 | Contact sends an unsafe attachment URL (`javascript:`, `data:`, `blob:`, `file:`) | `isSafeAttachmentUrl` drops non-http(s) links at normalization (`src/lib/xmpp/message-attachments.ts`). Remote images, video, and audio render a placeholder until the user explicitly loads them, so reading a chat does not contact file hosts. Covered by tests. | Low. HTTP links from remote hosts remain allowed and show their hostname. |
+| T5 | Contact sends an unsafe attachment URL (`javascript:`, `data:`, `blob:`, `file:`) | `isSafeAttachmentUrl` drops non-http(s) links at normalization (`src/lib/xmpp/message-attachments.ts`). Remote images, video, and audio load automatically so media renders like the rest of the transcript. Covered by tests. | Medium. Reading a chat now contacts the sender's file host and reveals the reader's IP and read time. The documented tradeoff favors usability; a future Settings toggle can restore click-to-load. |
 | T6 | XSS in the app origin | React escaping; no `innerHTML` on message data; production CSP with hashed inline scripts, no `'unsafe-eval'`, and no inline event handlers (see CSP below). | Reduced, not removed. Injected script can still use the session, read the XMPP password, use an unlocked OMEMO session, or use a remembered unlock key. It can also send data to any `wss:` or `https:` host (the CSP must allow those because users pick their server). |
 | T7 | Local profile reader obtains the remembered unlock key | Key is non-extractable and cannot be exported as bytes. Opt-in, cleared on lock and auto-lock. | Medium. Anyone with the unlocked profile can unlock OMEMO while the key is stored. |
 | T8 | Force-closed tab keeps the remembered key | Auto-lock after 10 minutes idle clears it; remembered keys expire after 24 hours (`REMEMBERED_UNLOCK_TTL_MS`) and the expiry refreshes only on a successful remembered unlock. | Medium. Within 24 hours, reopening the app auto-unlocks. |
@@ -62,6 +62,8 @@ Trust boundaries:
 | T13 | Dependency compromise (`libomemo.js`, GPLv3, unaudited) | Isolated in `src/lib/omemo`. OMEMO labeled experimental. | High until audited. |
 | T14 | Secrets in logs | Production code does not log passwords, passphrases, or raw stanzas. The render error boundary logs the error and component stack (`console.error`). | Low. Error objects could contain user text. Review before release. |
 | T15 | Cross-account replay of OMEMO envelopes or unlock keys | Account JID bound as AAD; remembered keys are per account and fail on another account. | Low. Covered by tests. |
+| T17 | File host or network learns the XEP-0454 media key | The AES-256 key and IV travel only inside the OMEMO-encrypted body. The HTTPS URL keeps the fragment client-side; `parseAesGcmUrl` rejects non-`aesgcm:` input, and the UI never linkifies the URL. | The webview holds plaintext after decryption. The file host can still see file size and timing. |
+| T18 | File host serves tampered or substituted encrypted media | AES-256-GCM authenticates the ciphertext with a 128-bit tag. A wrong key, IV, or modified byte fails closed before any media is rendered. | A host can withhold the file or serve unrelated ciphertext, which fails closed. |
 
 ## Static SPA build and CSP
 
@@ -117,6 +119,10 @@ Why these values:
   allowed because mixed content is blocked on HTTPS pages.
 - `worker-src`, `frame-src`, and `object-src` are `'none'`. The app uses no
   workers, iframes, or plugins.
+- `connect-src` must allow the file hosts used by encrypted attachments.
+  Browsers still apply CORS when reading ciphertext bytes; a host that allows
+  plain uploads but blocks cross-origin GETs will show a decrypt error. Moving
+  fetch/decrypt into the native shell removes that dependency.
 
 Hosting requirements:
 

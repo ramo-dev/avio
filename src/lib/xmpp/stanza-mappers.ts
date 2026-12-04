@@ -47,7 +47,17 @@ function editEventFromMessage(
 	const jid = outgoing ? bareJid(to) : bareJid(from);
 	const body = message.body?.trim();
 	if (!body) return null;
-	return { type: "edit", jid, messageId: message.replace, body };
+	return {
+		type: "edit",
+		jid,
+		messageId: message.replace,
+		body,
+		senderJid: outgoing
+			? accountBareJid
+			: message.type === "groupchat"
+				? from
+				: bareJid(from),
+	};
 }
 
 /** Live (or forwarded) reaction and edit stanzas mapped onto domain events. */
@@ -171,6 +181,11 @@ export function mapHistoryActions(
 					jid,
 					messageId: message.replace,
 					body,
+					senderJid: outgoing
+						? accountBareJid
+						: message.type === "groupchat"
+							? from
+							: bareJid(from),
 				});
 			}
 		}

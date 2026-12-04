@@ -1,5 +1,8 @@
 import { createMessageReceiptStore } from "#/lib/storage/message-receipts";
-import { uploadAttachmentWithErrors } from "#/lib/xmpp/attachment-actions";
+import {
+	uploadAttachmentWithErrors,
+	uploadEncryptedAttachmentWithErrors,
+} from "#/lib/xmpp/attachment-actions";
 import { createConversationActions } from "#/lib/xmpp/conversation-actions";
 import {
 	createXmppError,
@@ -20,6 +23,7 @@ import { applyReceiptContext } from "#/lib/xmpp/receipt-events";
 import { createInitialState, reduceEvent } from "#/lib/xmpp/reducers";
 import { createRoomReactionsKeeper } from "#/lib/xmpp/room-reactions-snapshot";
 import { restoreSavedSession } from "#/lib/xmpp/session-restore";
+import { rosterForSession } from "#/lib/xmpp/session-sync";
 import { hasOutgoingSubscription } from "#/lib/xmpp/subscriptions";
 import type { ChatMessage } from "#/types/chat";
 import type {
@@ -51,9 +55,7 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 	function addMessage(message: ChatMessage) {
 		handleEvent({ type: "message", message });
 	}
-	async function getServerCapabilities() {
-		return deps.adapter.getServerCapabilities();
-	}
+	const getServerCapabilities = () => deps.adapter.getServerCapabilities();
 	async function loadRoomPreview(jid: string): Promise<RoomPreviewResult> {
 		const result = await deps.adapter.loadRoomPreview(jid);
 		if (result.status === "ok" && result.messages.length > 0) {
@@ -173,10 +175,12 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 		try {
 			await deps.adapter.connect({ ...credentials, jid: account.jid });
 			setConnection({ status: "connected", error: null, jid: account.bareJid });
+			const rosterAccount = account.bareJid;
 			void deps.adapter
 				.getRoster()
 				.then((contacts) => {
-					if (contacts.length > 0) handleEvent({ type: "roster", contacts });
+					const roster = rosterForSession(getState(), rosterAccount, contacts);
+					if (roster) handleEvent({ type: "roster", contacts: roster });
 				})
 				.catch(() => undefined);
 		} catch (error) {
@@ -272,6 +276,13 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 		subscribeOmemo: omemo.subscribe,
 		uploadAttachment: (file, onProgress) =>
 			uploadAttachmentWithErrors({
+				uploader: deps.uploader,
+				file,
+				onProgress,
+				onError: setError,
+			}),
+		uploadEncryptedAttachment: (file, onProgress) =>
+			uploadEncryptedAttachmentWithErrors({
 				uploader: deps.uploader,
 				file,
 				onProgress,
