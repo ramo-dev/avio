@@ -10,7 +10,15 @@ import { useXmppState } from "#/hooks/xmpp/use-xmpp";
 import { setCallUi } from "#/lib/settings/call-preferences";
 import { displayJidName } from "#/lib/xmpp/jid";
 import { useCall } from "#/providers/call-provider";
-import type { CallEvent } from "#/types/call";
+import { useSettings as useSettingsDialog } from "#/providers/settings-provider";
+import type { CallEvent, CallParticipant } from "#/types/call";
+
+const SAMPLE_PARTICIPANTS: CallParticipant[] = [
+	{ jid: "amelia@example.org", name: "Amelia Chen", muted: true },
+	{ jid: "marcus@example.org", name: "Marcus Webb" },
+	{ jid: "sofia@example.org", name: "Sofia Rossi", cameraOn: true },
+	{ jid: "noah@example.org", name: "Noah Kim", muted: true },
+];
 
 const SAMPLE_EVENTS: CallEvent[] = [
 	{ direction: "incoming", status: "active" },
@@ -22,7 +30,8 @@ const SAMPLE_EVENTS: CallEvent[] = [
 export function SettingsCalls() {
 	const { calls } = useSettings();
 	const state = useXmppState();
-	const { previewIncoming, startCall } = useCall();
+	const { previewIncoming, startCall, startGroupCall } = useCall();
+	const { setOpen: closeSettings } = useSettingsDialog();
 	const peer =
 		Object.values(state.contacts)[0] ??
 		Object.values(state.conversations)[0] ??
@@ -57,7 +66,10 @@ export function SettingsCalls() {
 							size="sm"
 							variant="outline"
 							className="gap-1.5"
-							onClick={() => previewIncoming(peerJid, peerName, "video")}
+							onClick={() => {
+								closeSettings(false);
+								previewIncoming(peerJid, peerName, "video");
+							}}
 						>
 							<RiVideoLine className="size-4" />
 							Preview incoming video call
@@ -67,10 +79,31 @@ export function SettingsCalls() {
 							size="sm"
 							variant="outline"
 							className="gap-1.5"
-							onClick={() => startCall(peerJid, peerName, "audio")}
+							onClick={() => {
+								closeSettings(false);
+								startCall(peerJid, peerName, "audio");
+							}}
 						>
 							<RiPhoneLine className="size-4" />
 							Preview outgoing audio call
+						</Button>
+						<Button
+							type="button"
+							size="sm"
+							variant="outline"
+							className="gap-1.5"
+							onClick={() => {
+								closeSettings(false);
+								startGroupCall(
+									"standup@conference.example.org",
+									"Design standup",
+									"video",
+									SAMPLE_PARTICIPANTS,
+								);
+							}}
+						>
+							<RiVideoLine className="size-4" />
+							Preview group video call
 						</Button>
 					</div>
 				)}

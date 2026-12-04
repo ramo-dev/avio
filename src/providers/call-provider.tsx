@@ -12,6 +12,7 @@ import { useXmppActions, useXmppState } from "#/hooks/xmpp/use-xmpp";
 import type {
 	CallEvent,
 	CallKind,
+	CallParticipant,
 	CallSession,
 	CallStatus,
 } from "#/types/call";
@@ -19,6 +20,12 @@ import type {
 export interface CallContextValue {
 	call: CallSession | null;
 	startCall(peerJid: string, peerName: string, kind: CallKind): void;
+	startGroupCall(
+		peerJid: string,
+		peerName: string,
+		kind: CallKind,
+		participants: CallParticipant[],
+	): void;
 	previewIncoming(peerJid: string, peerName: string, kind?: CallKind): void;
 	acceptCall(): void;
 	declineCall(): void;
@@ -54,11 +61,15 @@ export function CallProvider({ children }: { children: ReactNode }) {
 			kind: CallKind,
 			status: CallStatus,
 			direction: "incoming" | "outgoing",
+			group = false,
+			participants: CallParticipant[] = [],
 		) => {
 			setCall({
 				id: newId(),
 				peerJid,
 				peerName,
+				group,
+				participants,
 				kind,
 				direction,
 				status,
@@ -74,6 +85,25 @@ export function CallProvider({ children }: { children: ReactNode }) {
 	const startCall = useCallback(
 		(peerJid: string, peerName: string, kind: CallKind) =>
 			startedPeer(peerJid, peerName, kind, "ringing", "outgoing"),
+		[startedPeer],
+	);
+
+	const startGroupCall = useCallback(
+		(
+			peerJid: string,
+			peerName: string,
+			kind: CallKind,
+			participants: CallParticipant[],
+		) =>
+			startedPeer(
+				peerJid,
+				peerName,
+				kind,
+				"ringing",
+				"outgoing",
+				true,
+				participants,
+			),
 		[startedPeer],
 	);
 
@@ -196,6 +226,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 		() => ({
 			call,
 			startCall,
+			startGroupCall,
 			previewIncoming,
 			acceptCall,
 			declineCall,
@@ -216,6 +247,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 			minimize,
 			previewIncoming,
 			startCall,
+			startGroupCall,
 			toggleCamera,
 			toggleMute,
 			media.localStream,

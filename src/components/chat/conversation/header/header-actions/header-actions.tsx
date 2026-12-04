@@ -34,9 +34,10 @@ import {
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
 import { useSettings } from "#/hooks/use-settings";
-import { useXmppActions } from "#/hooks/xmpp/use-xmpp";
+import { useXmppActions, useXmppState } from "#/hooks/xmpp/use-xmpp";
 import { displayJidName } from "#/lib/xmpp/jid";
 import { useCall } from "#/providers/call-provider";
+import type { CallKind } from "#/types/call";
 import type { ConversationKind } from "#/types/chat";
 
 export function HeaderActions({
@@ -55,8 +56,25 @@ export function HeaderActions({
 	const actions = useXmppActions();
 	const navigate = useNavigate();
 	const { calls } = useSettings();
-	const { startCall } = useCall();
+	const state = useXmppState();
+	const { startCall, startGroupCall } = useCall();
 	const name = displayJidName(jid);
+	const room = state.rooms[jid];
+	const groupParticipants = Object.values(room?.occupants ?? {})
+		.filter(
+			(occupant) => occupant.jid && occupant.jid !== state.account?.bareJid,
+		)
+		.map((occupant) => ({
+			jid: occupant.jid as string,
+			name: occupant.nick,
+		}));
+
+	function call(kind: CallKind) {
+		if (kind === "audio" || kind === "video") {
+			if (room) startGroupCall(jid, name, kind, groupParticipants);
+			else startCall(jid, name, kind);
+		}
+	}
 	const [clearOpen, setClearOpen] = useState(false);
 
 	async function copyJid() {
@@ -76,7 +94,7 @@ export function HeaderActions({
 
 	return (
 		<>
-			{calls.ui && kind === "direct" && (
+			{calls.ui && (
 				<>
 					<Tooltip>
 						<TooltipTrigger
@@ -84,7 +102,7 @@ export function HeaderActions({
 								<Button
 									variant="ghost"
 									size="icon-sm"
-									onClick={() => startCall(jid, name, "audio")}
+									onClick={() => call("audio")}
 									aria-label="Start audio call"
 								/>
 							}
@@ -99,7 +117,7 @@ export function HeaderActions({
 								<Button
 									variant="ghost"
 									size="icon-sm"
-									onClick={() => startCall(jid, name, "video")}
+									onClick={() => call("video")}
 									aria-label="Start video call"
 								/>
 							}

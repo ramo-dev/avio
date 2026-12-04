@@ -30,6 +30,7 @@ type ComposerProps = {
 	replyTo?: ChatMessage | null;
 	editing?: ChatMessage | null;
 	onContextDone?: () => void;
+	variant?: "default" | "panel";
 	/** Called on send when files are staged. Omit to hide attachments. */
 	onSendFiles?: (
 		files: File[],
@@ -47,6 +48,7 @@ export function Composer({
 	editing,
 	onContextDone,
 	onSendFiles,
+	variant = "default",
 }: ComposerProps) {
 	const actions = useXmppActions();
 	const omemo = useOmemo();
@@ -179,7 +181,10 @@ export function Composer({
 					event.preventDefault();
 					send();
 				}}
-				className="shrink-0 bg-background p-3 md:p-5"
+				className={cn(
+					"shrink-0",
+					variant === "panel" ? "p-2" : "bg-background p-3 md:p-5 md:pb-3 pb-8",
+				)}
 			>
 				<div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
 					{contextActive && (

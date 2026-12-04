@@ -38,7 +38,8 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
   alongside Jingle session negotiation, ICE/TURN settings, native microphone
   and camera permissions. Local capture now drives the active call UI;
   confirm it works in the packaged WKWebView before building signaling
-  around it.
+  around it. Group calls currently use a participant-tile layout seeded from
+  room occupants; remote tiles need real signaling and per-participant media.
 
 ## Rooms and calls
 

@@ -4,10 +4,20 @@ export type CallDirection = "incoming" | "outgoing";
 
 export type CallStatus = "incoming" | "ringing" | "connecting" | "active";
 
+export interface CallParticipant {
+	jid: string;
+	name: string;
+	muted?: boolean;
+	cameraOn?: boolean;
+}
+
 export interface CallSession {
 	id: string;
 	peerJid: string;
 	peerName: string;
+	/** Group calls render a participant grid instead of a single avatar. */
+	group: boolean;
+	participants: CallParticipant[];
 	kind: CallKind;
 	direction: CallDirection;
 	status: CallStatus;

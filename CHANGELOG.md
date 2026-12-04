@@ -16,8 +16,10 @@ without a deprecation period.
   call, shows a live self-view for video, switches an audio call to video,
   and surfaces media permission failures.
 - The call stage uses floating blurred islands for the header, controls,
-  settings, and side chat. Chat toggles beside the call and sends through
-  OMEMO when the conversation requires encryption.
+  settings, and side chat. The side chat reuses the normal `MessageList` and
+  `Composer` (compact panel variant) instead of a parallel implementation.
+- Group audio/video call layout with a responsive participant grid, group
+  call buttons on rooms, and a group preview in Settings > Calls.
 - macOS camera and microphone usage descriptions, plus a Settings > Calls
   "Test devices" check that opens `getUserMedia` and shows a local preview.
 - Call layout states: incoming accept/decline, outgoing ringing, active

@@ -12,7 +12,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { CallChat } from "#/components/call/call-chat/call-chat";
 import { CallControl } from "#/components/call/call-control/call-control";
-import { UserAvatar } from "#/components/common/user-avatar/user-avatar";
+import { CallStage } from "#/components/call/call-stage/call-stage";
 import { Button } from "#/components/ui/button";
 import {
 	Tooltip,
@@ -104,22 +104,9 @@ export function CallOverlay() {
 					</div>
 				</header>
 
-				<section className="flex h-full flex-col items-center justify-center px-6 text-center">
-					<UserAvatar
-						jid={call.peerJid}
-						name={call.peerName}
-						size="lg"
-						className="size-36! border-0 bg-white/[0.07] text-base text-white/55"
-					/>
-					<h1 className="mt-9 text-3xl font-semibold tracking-tight">
-						{call.peerName}
-					</h1>
-					<p className="mt-1.5 text-lg text-white/55">
-						{call.kind === "video" ? "Video call" : "Audio call"}
-					</p>
-				</section>
+				<CallStage call={call} localStream={localStream} />
 
-				{call.kind === "video" && !incoming && (
+				{call.kind === "video" && !call.group && !incoming && (
 					<div className="absolute top-24 left-4 z-10 h-32 w-24 overflow-hidden rounded-xl border border-white/10 bg-neutral-900/80 shadow-lg shadow-black/40 backdrop-blur-xl md:top-28 md:left-6 md:h-40 md:w-28">
 						{call.cameraOn && localStream ? (
 							<video
