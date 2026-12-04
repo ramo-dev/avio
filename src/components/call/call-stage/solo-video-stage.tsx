@@ -37,6 +37,7 @@ export function SoloVideoStage({
 				{showRemoteVideo ? (
 					<video
 						ref={videoRef}
+						muted
 						autoPlay
 						playsInline
 						className="size-full object-cover"

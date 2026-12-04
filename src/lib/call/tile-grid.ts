@@ -9,6 +9,7 @@ export interface TileGridLayout {
 const DEFAULT_GAP = 12;
 const VIDEO_ASPECT = 16 / 9;
 const MAX_TILE_WIDTH = 560;
+const MIN_TILE_WIDTH = 120;
 
 /**
  * Pick the column count that gives the largest 16:9 tile for a container.
@@ -82,5 +83,76 @@ export function computeTileGrid({
 		rows: best.rows,
 		tileWidth: Math.floor(best.tileWidth),
 		tileHeight: Math.floor(best.tileHeight),
+	};
+}
+
+export interface VisibleTileGrid {
+	layout: TileGridLayout;
+	/** Participants rendered as tiles. */
+	visibleCount: number;
+	/** Participants folded into the "+N" tile. */
+	overflowCount: number;
+}
+
+/**
+ * Shrinks the visible participant count until tiles stay legible, reserving
+ * one slot for a "+N others" tile. Mirrors Google Meet's gallery overflow.
+ */
+export function fitTileGrid({
+	count,
+	width,
+	height,
+	gap = DEFAULT_GAP,
+	aspectRatio = VIDEO_ASPECT,
+	maxTileWidth = MAX_TILE_WIDTH,
+	minTileWidth = MIN_TILE_WIDTH,
+}: {
+	count: number;
+	width: number;
+	height: number;
+	gap?: number;
+	aspectRatio?: number;
+	maxTileWidth?: number;
+	minTileWidth?: number;
+}): VisibleTileGrid {
+	const total = Math.max(1, Math.floor(count));
+	const full = computeTileGrid({
+		count: total,
+		width,
+		height,
+		gap,
+		aspectRatio,
+		maxTileWidth,
+	});
+
+	if (total <= 2 || full.tileWidth === 0 || full.tileWidth >= minTileWidth) {
+		return { layout: full, visibleCount: total, overflowCount: 0 };
+	}
+
+	for (let visible = total - 1; visible >= 2; visible -= 1) {
+		const layout = computeTileGrid({
+			count: visible + 1,
+			width,
+			height,
+			gap,
+			aspectRatio,
+			maxTileWidth,
+		});
+		if (layout.tileWidth >= minTileWidth) {
+			return { layout, visibleCount: visible, overflowCount: total - visible };
+		}
+	}
+
+	return {
+		layout: computeTileGrid({
+			count: 3,
+			width,
+			height,
+			gap,
+			aspectRatio,
+			maxTileWidth,
+		}),
+		visibleCount: Math.min(2, total),
+		overflowCount: Math.max(0, total - 2),
 	};
 }

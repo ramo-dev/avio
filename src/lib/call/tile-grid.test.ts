@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeTileGrid } from "#/lib/call/tile-grid";
+import { computeTileGrid, fitTileGrid } from "#/lib/call/tile-grid";
 
 describe("computeTileGrid", () => {
 	it("returns an unmeasured fallback before layout", () => {
@@ -41,6 +41,24 @@ describe("computeTileGrid", () => {
 	it("uses two columns on a portrait stage for three or more participants", () => {
 		const layout = computeTileGrid({ count: 3, width: 390, height: 600 });
 		expect(layout.columns).toBe(2);
+	});
+
+	it("folds participants into an overflow tile when tiles get too small", () => {
+		const fit = fitTileGrid({ count: 30, width: 390, height: 596 });
+		expect(fit.overflowCount).toBeGreaterThan(0);
+		expect(fit.visibleCount + fit.overflowCount).toBe(30);
+		expect(fit.layout.tileWidth).toBeGreaterThanOrEqual(120);
+	});
+
+	it("keeps every tile visible when the gallery fits", () => {
+		const fit = fitTileGrid({ count: 5, width: 1440, height: 900 });
+		expect(fit.overflowCount).toBe(0);
+		expect(fit.visibleCount).toBe(5);
+	});
+
+	it("does not overflow before the stage is measured", () => {
+		const fit = fitTileGrid({ count: 30, width: 0, height: 0 });
+		expect(fit.overflowCount).toBe(0);
 	});
 
 	it("caps very large tiles so a solo grid does not stretch", () => {

@@ -5,7 +5,7 @@ import {
 	RiPhoneLine,
 	RiSearchLine,
 	RiUserLine,
-	RiVideoLine,
+	RiVideoOnLine,
 } from "@remixicon/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -122,7 +122,7 @@ export function HeaderActions({
 								/>
 							}
 						>
-							<RiVideoLine />
+							<RiVideoOnLine />
 						</TooltipTrigger>
 						<TooltipContent>Video call</TooltipContent>
 					</Tooltip>

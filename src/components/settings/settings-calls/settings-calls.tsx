@@ -1,4 +1,4 @@
-import { RiPhoneLine, RiVideoLine } from "@remixicon/react";
+import { RiPhoneLine, RiVideoOnLine } from "@remixicon/react";
 import { CallEventRow } from "#/components/chat/messages/call-event/call-event-row";
 import { SettingRow } from "#/components/settings/setting-row/setting-row";
 import { MediaCheck } from "#/components/settings/settings-calls/media-check";
@@ -71,7 +71,7 @@ export function SettingsCalls() {
 								previewIncoming(peerJid, peerName, "video");
 							}}
 						>
-							<RiVideoLine className="size-4" />
+							<RiVideoOnLine className="size-4" />
 							Preview incoming video call
 						</Button>
 						<Button
@@ -102,7 +102,7 @@ export function SettingsCalls() {
 								);
 							}}
 						>
-							<RiVideoLine className="size-4" />
+							<RiVideoOnLine className="size-4" />
 							Preview group video call
 						</Button>
 					</div>

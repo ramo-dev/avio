@@ -6,8 +6,8 @@ import {
 	RiMicLine,
 	RiMicOffLine,
 	RiSettings3Line,
-	RiVideoLine,
 	RiVideoOffLine,
+	RiVideoOnLine,
 } from "@remixicon/react";
 import { useEffect, useState } from "react";
 import { CallChat } from "#/components/call/call-chat/call-chat";
@@ -21,9 +21,12 @@ import {
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
 import { useCallDuration } from "#/hooks/use-call-duration";
+import { usePresence } from "#/hooks/use-presence";
 import { useXmppState } from "#/hooks/xmpp/use-xmpp";
 import { formatDuration } from "#/lib/format/time";
+import { cn } from "#/lib/utils";
 import { useCall } from "#/providers/call-provider";
+import type { CallSession } from "#/types/call";
 
 const STATUS_LABELS = {
 	incoming: "Incoming call",
@@ -48,6 +51,13 @@ export function CallOverlay() {
 	const state = useXmppState();
 	const [chatOpen, setChatOpen] = useState(false);
 	const [settingsOpen, setSettingsOpen] = useState(false);
+	const [lastCall, setLastCall] = useState<CallSession | null>(null);
+	useEffect(() => {
+		if (call) setLastCall(call);
+	}, [call]);
+	const displayCall = call ?? lastCall;
+	const open = Boolean(call && !call.minimized);
+	const { mounted, visible } = usePresence(open, 240);
 
 	useEffect(() => {
 		if (!call) return;
@@ -60,29 +70,37 @@ export function CallOverlay() {
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, [call, declineCall, endCall]);
 
-	if (!call || call.minimized) return null;
+	if (!mounted || !displayCall) return null;
 
-	const incoming = call.status === "incoming";
+	const session = displayCall;
+	const incoming = session.status === "incoming";
 	const statusText =
-		call.status === "active"
+		session.status === "active"
 			? formatDuration(duration)
-			: call.status === "incoming"
-				? `Incoming ${call.kind} call`
-				: STATUS_LABELS[call.status];
+			: session.status === "incoming"
+				? `Incoming ${session.kind} call`
+				: STATUS_LABELS[session.status];
 	const selfJid = state.account?.bareJid;
 	const participantCount =
-		1 + call.participants.filter((person) => person.jid !== selfJid).length;
+		1 + session.participants.filter((person) => person.jid !== selfJid).length;
 
 	return (
-		<div className="fixed inset-0 z-50 flex overflow-hidden bg-neutral-950 text-neutral-50">
+		<div
+			className={cn(
+				"dark fixed inset-0 z-50 flex overflow-hidden bg-neutral-950 text-neutral-50 transition-[opacity,transform] duration-[240ms] ease-[var(--ease-out)] motion-reduce:transition-none",
+				visible
+					? "scale-100 translate-y-0 opacity-100"
+					: "pointer-events-none scale-[0.97] translate-y-2 opacity-0",
+			)}
+		>
 			<main className="relative min-w-0 flex-1 bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(40,56,78,0.55)_0%,rgba(20,28,40,0.35)_45%,transparent_100%)]">
 				<header className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-4 md:p-6">
 					<div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-2.5 shadow-lg shadow-black/30 backdrop-blur-xl">
 						<div className="flex min-w-0 items-center gap-2">
 							<p className="truncate text-base font-semibold tracking-tight">
-								{call.peerName}
+								{session.peerName}
 							</p>
-							{call.group && !incoming && (
+							{session.group && !incoming && (
 								<CallParticipantsBadge count={participantCount} />
 							)}
 						</div>
@@ -110,7 +128,7 @@ export function CallOverlay() {
 					</div>
 				</header>
 
-				<CallStage call={call} localStream={localStream} />
+				<CallStage call={session} localStream={localStream} />
 
 				<footer className="absolute inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-6 md:pb-7">
 					{incoming ? (
@@ -135,24 +153,24 @@ export function CallOverlay() {
 					) : (
 						<div className="flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full border border-white/10 bg-white/[0.04] p-1.5 shadow-lg shadow-black/30 backdrop-blur-xl">
 							<CallControl
-								label={call.muted ? "Unmute microphone" : "Mute microphone"}
-								active={call.muted}
+								label={session.muted ? "Unmute microphone" : "Mute microphone"}
+								active={session.muted}
 								onClick={toggleMute}
 							>
-								{call.muted ? <RiMicOffLine /> : <RiMicLine />}
+								{session.muted ? <RiMicOffLine /> : <RiMicLine />}
 							</CallControl>
 							<CallControl
 								label={
-									call.cameraOn
+									session.cameraOn
 										? "Turn camera off"
-										: call.kind === "video"
+										: session.kind === "video"
 											? "Turn camera on"
 											: "Switch to video"
 								}
-								active={call.cameraOn}
+								active={session.cameraOn}
 								onClick={toggleCamera}
 							>
-								{call.cameraOn ? <RiVideoLine /> : <RiVideoOffLine />}
+								{session.cameraOn ? <RiVideoOnLine /> : <RiVideoOffLine />}
 							</CallControl>
 							<CallControl
 								label="Toggle chat"
@@ -221,7 +239,7 @@ export function CallOverlay() {
 										? "unavailable"
 										: "starting…"}
 							</p>
-							<p>Microphone: {call.muted ? "muted" : "on"}</p>
+							<p>Microphone: {session.muted ? "muted" : "on"}</p>
 							<p className="text-white/40">
 								Signaling and remote media are not connected in this build.
 							</p>
@@ -230,13 +248,12 @@ export function CallOverlay() {
 				)}
 			</main>
 
-			{chatOpen && (
-				<CallChat
-					peerJid={call.peerJid}
-					peerName={call.peerName}
-					onClose={() => setChatOpen(false)}
-				/>
-			)}
+			<CallChat
+				peerJid={session.peerJid}
+				peerName={session.peerName}
+				open={chatOpen}
+				onClose={() => setChatOpen(false)}
+			/>
 		</div>
 	);
 }

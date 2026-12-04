@@ -24,6 +24,13 @@ without a deprecation period.
   Self video is mirrored, remote feeds attach per participant, and the header
   shows a rounded participant counter without repeating the call name. Group
   call buttons appear on rooms, and Settings > Calls previews the stage.
+- Clicking a group tile focuses that participant in a spotlight layout with a
+  scrollable side or bottom strip; crowded galleries fold extra people into a
+  "+N others" tile. Active speakers get a Meet-style blue ring driven by a
+  shared Web Audio analyser, for local and remote tracks alike.
+- The in-call chat slides over the stage with the shared message list and
+  composer, and minimizing or expanding a call crossfades between the stage
+  and the mini bar. Both respect `prefers-reduced-motion`.
 - macOS camera and microphone usage descriptions, plus a Settings > Calls
   "Test devices" check that opens `getUserMedia` and shows a local preview.
 - Call layout states: incoming accept/decline, outgoing ringing, active

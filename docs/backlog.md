@@ -39,9 +39,9 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
   and camera permissions. Local capture now drives the active call UI;
   confirm it works in the packaged WKWebView before building signaling
   around it. Group calls currently use a participant-tile layout seeded from
-  room occupants; `CallParticipant.stream` is ready for remote tracks, but
-  Jingle signaling has to attach them before the grid shows other people's
-  feeds.
+  room occupants; `CallParticipant.stream` is ready for remote tracks and the
+  speaking ring already analyses any attached track, but Jingle signaling has
+  to deliver those tracks before the grid shows other people's feeds.
 
 ## Rooms and calls
 

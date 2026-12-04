@@ -1,10 +1,17 @@
+import { useState } from "react";
+import { FocusStage } from "#/components/call/call-stage/focus-stage";
+import { OverflowTile } from "#/components/call/call-stage/overflow-tile";
 import { ParticipantTile } from "#/components/call/call-stage/participant-tile";
 import { useElementSize } from "#/hooks/use-element-size";
 import { useXmppState } from "#/hooks/xmpp/use-xmpp";
-import { computeTileGrid } from "#/lib/call/tile-grid";
+import { fitTileGrid } from "#/lib/call/tile-grid";
 import type { CallParticipant, CallSession } from "#/types/call";
 
 const GAP = 12;
+
+type GridItem =
+	| { kind: "participant"; participant: CallParticipant }
+	| { kind: "overflow" };
 
 export function GroupStage({
 	call,
@@ -16,6 +23,7 @@ export function GroupStage({
 	const state = useXmppState();
 	const selfJid = state.account?.bareJid ?? "you@local";
 	const { ref, width, height } = useElementSize<HTMLDivElement>();
+	const [focusedJid, setFocusedJid] = useState<string | null>(null);
 
 	const self: CallParticipant = {
 		jid: selfJid,
@@ -27,53 +35,100 @@ export function GroupStage({
 		(participant) => participant.jid !== selfJid,
 	);
 	const tiles = [self, ...others];
-	const layout = computeTileGrid({
+	const fit = fitTileGrid({
 		count: tiles.length,
 		width,
 		height,
 		gap: GAP,
 	});
-	const measured = layout.tileWidth > 0;
-	const rows: CallParticipant[][] = [];
+	const measured = fit.layout.tileWidth > 0;
+	const focused = focusedJid
+		? (tiles.find((participant) => participant.jid === focusedJid) ?? null)
+		: null;
+	const landscape = measured && width >= 640 && width >= height * 1.1;
+
+	const items: GridItem[] = [
+		...tiles
+			.slice(0, fit.visibleCount)
+			.map((participant) => ({ kind: "participant" as const, participant })),
+		...(fit.overflowCount > 0 ? [{ kind: "overflow" as const }] : []),
+	];
+	const rows: GridItem[][] = [];
 	if (measured) {
-		for (let index = 0; index < tiles.length; index += layout.columns) {
-			rows.push(tiles.slice(index, index + layout.columns));
+		for (let index = 0; index < items.length; index += fit.layout.columns) {
+			rows.push(items.slice(index, index + fit.layout.columns));
 		}
 	}
 
-	const tileNode = (participant: CallParticipant) => {
-		const isSelf = participant.jid === selfJid;
-		return (
-			<ParticipantTile
-				key={participant.jid}
-				participant={participant}
-				stream={isSelf ? localStream : (participant.stream ?? null)}
-				mirrored={isSelf}
-				className={measured ? undefined : "w-full"}
+	const streamFor = (participant: CallParticipant) =>
+		participant.jid === selfJid ? localStream : (participant.stream ?? null);
+
+	const tileNode = (participant: CallParticipant) => (
+		<ParticipantTile
+			key={participant.jid}
+			participant={participant}
+			stream={streamFor(participant)}
+			mirrored={participant.jid === selfJid}
+			onClick={() => setFocusedJid(participant.jid)}
+			className={measured ? undefined : "w-full"}
+			style={
+				measured
+					? {
+							width: fit.layout.tileWidth,
+							height: fit.layout.tileHeight,
+						}
+					: undefined
+			}
+		/>
+	);
+
+	const itemNode = (item: GridItem) =>
+		item.kind === "participant" ? (
+			tileNode(item.participant)
+		) : (
+			<OverflowTile
+				key="overflow"
+				count={fit.overflowCount}
+				onClick={() => setFocusedJid(tiles[fit.visibleCount]?.jid ?? null)}
 				style={
 					measured
-						? { width: layout.tileWidth, height: layout.tileHeight }
+						? {
+								width: fit.layout.tileWidth,
+								height: fit.layout.tileHeight,
+							}
 						: undefined
 				}
 			/>
 		);
-	};
 
 	return (
 		<section className="flex h-full items-center justify-center px-3 pt-24 pb-28 md:px-6">
 			<div ref={ref} className="flex size-full items-center justify-center">
-				{measured ? (
+				{focused && measured ? (
+					<FocusStage
+						tiles={tiles}
+						focused={focused}
+						selfJid={selfJid}
+						localStream={localStream}
+						landscape={landscape}
+						onFocus={setFocusedJid}
+					/>
+				) : measured ? (
 					<div
 						className="flex flex-col items-center justify-center"
 						style={{ gap: GAP }}
 					>
 						{rows.map((row) => (
 							<div
-								key={row[0]?.jid ?? "row"}
+								key={
+									row[0]?.kind === "participant"
+										? row[0].participant.jid
+										: "overflow"
+								}
 								className="flex justify-center"
 								style={{ gap: GAP }}
 							>
-								{row.map(tileNode)}
+								{row.map(itemNode)}
 							</div>
 						))}
 					</div>

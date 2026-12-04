@@ -4,15 +4,18 @@ import { MessageList } from "#/components/chat/messages/message-list/message-lis
 import { UserAvatar } from "#/components/common/user-avatar/user-avatar";
 import { Button } from "#/components/ui/button";
 import { useXmppState } from "#/hooks/xmpp/use-xmpp";
+import { cn } from "#/lib/utils";
 import { displayJidName } from "#/lib/xmpp/jid";
 
 export function CallChat({
 	peerJid,
 	peerName,
+	open,
 	onClose,
 }: {
 	peerJid: string;
 	peerName: string;
+	open: boolean;
 	onClose: () => void;
 }) {
 	const state = useXmppState();
@@ -22,7 +25,14 @@ export function CallChat({
 	const messages = conversation?.messages ?? [];
 
 	return (
-		<aside className="absolute inset-y-0 right-0 z-30 flex w-full max-w-96 flex-col border-border bg-background text-foreground md:relative md:w-96 md:border-l">
+		<aside
+			aria-hidden={!open}
+			inert={!open}
+			className={cn(
+				"absolute inset-y-0 right-0 z-30 flex w-full max-w-96 flex-col border-l border-border bg-background text-foreground shadow-2xl shadow-black/30 transition-transform duration-[280ms] ease-[var(--ease-drawer)] motion-reduce:transition-none",
+				open ? "translate-x-0" : "pointer-events-none translate-x-full",
+			)}
+		>
 			<header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3">
 				<UserAvatar jid={peerJid} name={peerName} size="sm" />
 				<div className="min-w-0 flex-1">

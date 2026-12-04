@@ -1,6 +1,8 @@
-import { RiMicOffLine, RiVideoOffLine } from "@remixicon/react";
+import { RiMicOffLine, RiPushpin2Line, RiVideoOffLine } from "@remixicon/react";
+import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
 import { UserAvatar } from "#/components/common/user-avatar/user-avatar";
+import { useSpeaking } from "#/hooks/use-speaking";
 import { cn } from "#/lib/utils";
 import type { CallParticipant } from "#/types/call";
 
@@ -8,17 +10,31 @@ export function ParticipantTile({
 	participant,
 	stream,
 	mirrored = false,
+	fill = false,
+	focused = false,
+	onClick,
+	objectFit = "cover",
 	className,
 	style,
 }: {
 	participant: CallParticipant;
 	stream: MediaStream | null;
 	mirrored?: boolean;
+	fill?: boolean;
+	focused?: boolean;
+	onClick?: () => void;
+	objectFit?: "cover" | "contain";
 	className?: string;
-	style?: React.CSSProperties;
+	style?: CSSProperties;
 }) {
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const showVideo = participant.cameraOn !== false && Boolean(stream);
+	const detectedSpeaking = useSpeaking(stream, {
+		muted: participant.muted,
+		enabled: participant.speaking === undefined,
+	});
+	const speaking =
+		!participant.muted && (participant.speaking ?? detectedSpeaking);
 
 	useEffect(() => {
 		const video = videoRef.current;
@@ -26,35 +42,54 @@ export function ParticipantTile({
 		if (video.srcObject !== stream) video.srcObject = stream;
 	}, [stream, showVideo]);
 
-	return (
-		<div
-			style={style}
-			className={cn(
-				"relative aspect-video overflow-hidden rounded-2xl border bg-neutral-900/60 backdrop-blur-xl transition-[border-color,box-shadow] duration-200",
-				participant.speaking
-					? "border-emerald-400/70 shadow-[0_0_0_2px_rgba(52,211,153,0.35)]"
-					: "border-white/10",
-				className,
-			)}
-		>
+	const classes = cn(
+		"relative block overflow-hidden rounded-2xl border p-0 text-left backdrop-blur-xl transition-[border-color,box-shadow] duration-150",
+		fill ? "size-full bg-neutral-950" : "aspect-video bg-neutral-900/60",
+		speaking ? "border-blue-500/70 ring-1 ring-blue-500/50" : "border-white/10",
+		onClick &&
+			"cursor-pointer hover:border-white/25 focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none",
+		className,
+	);
+
+	const content = (
+		<>
 			{showVideo ? (
 				<video
 					ref={videoRef}
 					muted={mirrored}
 					autoPlay
 					playsInline
-					className={cn("size-full object-cover", mirrored && "scale-x-[-1]")}
-				/>
+					className={cn(
+						"size-full",
+						objectFit === "contain" ? "object-contain" : "object-cover",
+						mirrored && "scale-x-[-1]",
+					)}
+				>
+					<track kind="captions" />
+				</video>
 			) : (
 				<div className="flex size-full items-center justify-center">
 					<UserAvatar
 						jid={participant.jid}
 						name={participant.name === "You" ? undefined : participant.name}
 						size="lg"
-						className="size-14! border-0 bg-white/[0.06] text-white/60"
+						className={cn(
+							"border-0 bg-white/[0.06] text-white/60",
+							focused ? "size-24! text-lg" : "size-12!",
+						)}
 					/>
 				</div>
 			)}
+
+			{focused && (
+				<span
+					className="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-blue-600 text-white shadow-md shadow-black/30"
+					title="Focused participant"
+				>
+					<RiPushpin2Line className="size-3.5" />
+				</span>
+			)}
+
 			<div className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-2">
 				<span className="max-w-[75%] truncate rounded-full bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white/85 backdrop-blur">
 					{participant.name}
@@ -78,6 +113,26 @@ export function ParticipantTile({
 					)}
 				</span>
 			</div>
+		</>
+	);
+
+	if (onClick) {
+		return (
+			<button
+				type="button"
+				style={style}
+				title={focused ? "Click to unpin" : "Click to focus"}
+				onClick={onClick}
+				className={classes}
+			>
+				{content}
+			</button>
+		);
+	}
+
+	return (
+		<div style={style} className={classes}>
+			{content}
 		</div>
 	);
 }
