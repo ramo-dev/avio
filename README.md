@@ -1,233 +1,202 @@
-# Avio
+<div align="center">
+<img src="src/assets/logo/Logo.svg" alt="Avio logo" width="96" height="96" />
 
-<p align="center">
-  <img src="src/assets/logo/Logo.svg" alt="Avio logo" width="96" height="96" />
+<h1>Avio</h1>
+<h3>Your chats. Your server. Your rules.</h3>
+
+<p>
+  <img src="https://img.shields.io/badge/TanStack_Start-FF4154?style=for-the-badge" alt="TanStack Start" />
+  <img src="https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/Tauri_v2-24C8DB?style=for-the-badge&logo=tauri&logoColor=white" alt="Tauri v2" />
+  <img src="https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm" />
+  <img src="https://img.shields.io/badge/License-GPL--3.0-3DA639?style=for-the-badge" alt="GPL-3.0" />
 </p>
 
-## Your chats. Your server. Your rules.
+<p><strong>A fast, friendly XMPP client for the open network, built for people who want their conversations to live on a server they choose.</strong></p>
+</div>
 
-> **Not ready for production.** Avio is a development preview at **0.1.0-dev.0**.
-> Features, interfaces, storage formats, and XMPP behavior may change without notice.
-> Use it for evaluation and development only; do not rely on it for important
-> accounts or sensitive conversations yet.
-
-Avio is a fast, friendly messaging app for the open network. It runs in your browser
-and on your desktop, connects straight to the server you choose, and reaches anyone
-on any server. No middleman. No lock-in.
-
-It is built on XMPP, the open standard that works like email. Your address belongs
-to you, your conversations live on your server, and the network is open to everyone.
+> **Development preview: `0.1.0-dev.0`.** Avio is not production-ready. Features,
+> interfaces, storage formats, and XMPP behavior may change without notice. Use it
+> for evaluation and development, not for important accounts or sensitive
+> conversations yet.
 
 ---
 
-## Why Avio
-
-**Fast.** Messages appear the moment you press Enter. The ticks catch up on their
-own. When the network drops, Avio reconnects quietly and the conversation carries on.
-
-**Federated.** Your address can talk to an address anywhere else. Different server,
-different country, different operator — it all works the way email does.
-
-**Self-hosted.** Run your own server, host the app on your own domain, and give your
-people addresses you control. Or join a server someone else already runs. The choice
-is yours.
-
-**Simple.** Sign in with an address and a password. That is the whole setup. The
-layout is familiar, the keyboard works the way you expect, and the advanced settings
-stay out of the way until you need them.
-
 ## Federated, like email
 
-Most chat apps give you a username inside their building. Avio gives you an address
-on the open network: `you@your-domain.com`. A friend on another server is still one
-message away, and neither server needs permission from a platform to deliver it.
+Avio is built on XMPP, the open messaging standard that works the way email does. Your address is `you@your-domain.com`, your conversations live on your server, and a friend on another server is still one message away. Neither server needs permission from a platform to deliver it.
 
 ```mermaid
 flowchart LR
-    subgraph you["Your side"]
-        direction TB
-        app["Avio<br/>browser or desktop"]
-        yourServer["Your XMPP server"]
-        app -- "WSS · TLS" --> yourServer
-    end
-
-    subgraph them["Their side"]
-        direction TB
-        theirServer["Their XMPP server"]
-        theirApp["Their client"]
-        theirServer -- "WSS · TLS" --> theirApp
-    end
-
-    yourServer <-- "server-to-server federation" --> theirServer
-    noService["There is no Avio service in the middle"]:::note
-    noService -.-> yourServer
-    noService -.-> theirServer
-
-    classDef client fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
-    classDef server fill:#e8eefc,stroke:#3f51b5,color:#1a237e
-    classDef note fill:#fff8e1,stroke:#b58900,color:#5a4500
-    class app,theirApp client
-    class yourServer,theirServer server
+    A["Avio<br/>browser or desktop"] -- "WSS / TLS" --> S1["Your XMPP server"]
+    S1 <-- "server-to-server federation" --> S2["Their XMPP server"]
+    S2 -- "WSS / TLS" --> B["Their client"]
 ```
 
-That is the whole idea. You choose where your side of the conversation lives. Nobody
-else has to choose the same place.
+There is no Avio account service, no relay, and no Avio server in the middle.
 
-## Self-host the whole thing
+---
 
-Avio is a client, not a platform. There is no Avio service between you and your
-messages.
+## Tech Stack
 
-- Run your own XMPP server — Prosody, ejabberd, or any standards-compliant server —
-  and point Avio at it.
-- Host the web app on your own domain, next to your server.
-- Give your household, team, or community addresses you control.
-- Keep the desktop app on the same server, with the same account.
-- Skip the server when you do not want one: sign in to a friend's or community's
-  server and use Avio like any other messenger.
+| Layer | What Avio uses |
+| --- | --- |
+| **Frontend** | TanStack Start (SPA mode), React 19, TypeScript, Tailwind CSS v4, Base UI + shadcn/ui, Vite |
+| **Desktop** | Tauri v2 (Rust): native window, tray, notifications, deep links, OS keychain |
+| **XMPP** | `stanza`, WebSocket and BOSH transports, stream management, carbons, MAM, receipts, MUC, XEP-0363 uploads, OMEMO via `libomemo.js` |
+| **Tooling** | pnpm, Biome, Vitest, Playwright, Tauri CLI |
 
-Self-hosting is a choice here, not a requirement. Avio works the same either way.
-`pnpm build` produces a static SPA in `.output/public` that any HTTPS host or
-reverse proxy can serve; `pnpm serve:static` serves it locally.
+---
 
-For server operators: Avio needs a browser-friendly endpoint (WebSocket or BOSH) and
-your app's origin allowed. When discovery is not configured, the advanced fields take
-the endpoint directly. See [`docs/connections.md`](docs/connections.md) for server
-configuration, discovery, Tauri, and troubleshooting.
+## Key Features
 
-## Fast, in practice
+### 1. Private, federated messaging
+Direct chats over standard XMPP, with optimistic sends, delivery and read receipts, typing indicators, and presence. Carbons keep conversations in sync across devices, and MAM history restores them after a refresh. If the connection drops, Avio reconnects quietly with bounded exponential backoff.
 
-- **Send and move on.** Your message is on screen immediately, with delivery ticks
-  following as the server and the other side catch up.
-- **Reconnect without drama.** Close the lid, walk into a lift, lose Wi-Fi. Avio
-  reconnects on its own and picks up where the conversation stopped.
-- **Follow your conversations across devices.** A reply sent from your phone is
-  already there on your laptop, and the other way around.
-- **Scroll without losing your place.** History loads around you, the transcript
-  holds still, and a jump-to-latest button appears when you drift away.
-- **See what is happening now.** Presence, typing indicators, unread counts, and read
-  receipts update as they happen, not on a refresh.
+### 2. Group chats
+Basic MUC rooms: create or join, invite people, bookmark rooms, inspect
+occupants, and react to messages. Room administration, moderation, and room MAM
+are not implemented yet.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant You as Avio user
-    participant YourServer as Your server
-    participant TheirServer as Their server
-    participant Them as Them
+### 3. Attachments and rich messages
+Share images, video, and files through XEP-0363 uploads. Reply, react, edit,
+forward, or remove messages, and see media inline in the transcript. Message
+bodies themselves always render as plain text.
 
-    You->>You: Bubble appears immediately (pending)
-    You->>YourServer: Message over WSS
-    YourServer->>TheirServer: Federated delivery
-    Note over YourServer: Held for offline delivery if they are away
-    TheirServer->>Them: Message arrives
-    Them-->>TheirServer: Delivered
-    TheirServer-->>YourServer: Delivered
-    YourServer-->>You: Delivered tick
-    Them-->>TheirServer: Displayed marker
-    TheirServer-->>YourServer: Displayed marker
-    YourServer-->>You: Read tick
-```
+### 4. OMEMO, experimental
+End-to-end encryption for direct chats is opt-in per conversation and protected by a local passphrase. You can inspect device fingerprints and trust other devices, and encrypted attachments use XEP-0454. It has not been independently audited, and without OMEMO enabled the server can read messages.
 
-A dropped connection is a pause, not an interruption.
+### 5. A real desktop app
+The same client wrapped in Tauri v2, using your system webview. It adds a native window, tray menu, OS notifications, `xmpp:`/`avio://` deep links, native save dialogs, and keychain-backed password storage, with no bundled browser and no second account.
 
-## Simple by default
+### 6. Experimental call layout
+A full call UI exists behind Settings: participant gallery, minimized bar, incoming/outgoing/ended states, in-call chat, and local camera and microphone capture with a device test. Signaling is not connected yet, so this is a call layout and device-capture preview, not working XMPP calls. Group call signaling is not implemented.
 
-- Sign in with your address and password. There is nothing else to configure.
-- Avio discovers your server's connection settings automatically. Manual
-  endpoints are only for unusual setups, with one-click use from discovery.
-- Advanced connection settings exist for servers that need them. Most people never
-  open that panel.
-- Enter sends. Shift+Enter starts a new line.
-- Conversations sit on one side, the chat on the other, and the whole thing folds
-  into a comfortable layout on a phone.
-- The browser and desktop apps use the same account and show the same conversations,
-  so switching between them changes nothing.
+---
 
-## Private by default
-
-- Your password is kept only in tab-scoped session storage so a refresh can restore
-  the session. It is never written to `localStorage`, and it is cleared on logout and
-  auth failure. The desktop build stores it in the OS keychain.
-- Avio remembers your address and connection details on your device, and nothing more.
-- Read receipts and typing indicators can be turned off in Settings > Chats.
-- **End-to-end encryption is experimental.** OMEMO is opt-in per direct
-  conversation and requires a local passphrase. The implementation is not
-  independently audited, and messages remain readable by the server unless
-  OMEMO is enabled and every participating device is verified.
-- Messages render as plain text. Nothing inside a message can execute in your app.
-- Your history lives on your server, under your rules. Back it up, move it, or delete
-  it on your own terms.
-- There is no Avio backend in the path. Your messages go from your device to your
-  server, and nowhere else.
-
-## Desktop, when you want it
-
-Avio for desktop is the same client in a window of its own, built with Tauri. It uses
-your system's web engine, so it stays small and starts fast — no bundled browser, no
-second account, no background service.
-
-The web app is the full product. The desktop app is simply the comfortable way to keep
-Avio open all day.
-
-## Get started
+## Quick Start
 
 All you need is an XMPP address and its password.
-
-1. Open Avio.
-2. Enter your address, your password, and — if your server needs it — the connection
-   address.
-3. Start talking.
-
-## Reuse first
-
-Avio is built by composing what already exists, not by forking it per feature.
-
-- **Search before building.** Check `src/components`, `src/lib`, and `src/hooks`
-  first, then extend an existing component or helper with a prop or variant
-  instead of creating a parallel one.
-- **One experience per concept.** A 1:1 call and a group call are the same
-  participant gallery with a different headcount. Differences belong in data
-  and small variants, not separate screens or duplicate components.
-- **Prefer the lazy, clever path.** Parameterize, compose, and delete the old
-  implementation when the new one replaces it. The best refactor often removes
-  more code than it adds.
-- **DRY on the second use.** The second copy is the signal to extract shared
-  behavior into `src/lib` or a hook. Keep components for rendering and keep
-  protocol, formatting, and grouping logic out of them.
-- **Respect the size budget.** Hand-written files stay under 300 lines. Split
-  by responsibility, not by convenience.
-- **Finish it or backlog it.** No half-built features, `TODO`, `FIXME`, or
-  "implement later" stubs. If it cannot ship now, write a scoped entry in
-  [`docs/backlog.md`](docs/backlog.md) with enough context to pick it up.
-
-## Run Avio yourself
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Avio runs at `http://localhost:3000`. The web build is a front end you host yourself;
-there is no Avio messaging backend to deploy. The desktop build wraps the same client
-with Tauri.
+Open [http://localhost:3000](http://localhost:3000), enter your full address and
+password, and connect. Most servers are discovered automatically; advanced
+WebSocket or BOSH fields are there when discovery is not configured.
 
-## Under the hood
+| Command | What it does |
+| --- | --- |
+| `pnpm verify` | Biome, typecheck, rule audit, unit tests, and production build |
+| `pnpm test` | Vitest unit suite |
+| `pnpm build` | Static SPA build in `.output/public` |
+| `pnpm tauri:dev` | Desktop shell against the dev server |
+| `pnpm xmpp:up` / `pnpm xmpp:down` | Start or stop the local Prosody test server |
+| `pnpm test:integration` | Live XMPP tests against local Prosody (`pnpm xmpp:up` first) |
 
-Standard XMPP over WebSocket or BOSH, with stream resumption, message carbons, and
-delivery receipts. No proprietary server extensions, no vendor account, no relay
-between you and your server.
+The local server provides `alice@localhost` / `alice123` and `bob@localhost` /
+`bob123` on `ws://localhost:5280/xmpp-websocket`. It is for development only.
 
 ---
 
-Avio is in active development, with the web client as the reference implementation
-and the desktop app built from that same client.
+## Desktop
 
-## Versioning
+The desktop build is the same Avio client inside a Tauri v2 shell. It targets macOS, Windows, and Linux, stays small by using the system webview, and keeps the XMPP password in the OS keychain.
 
-Avio uses [Semantic Versioning](https://semver.org/). The current release is
-`0.1.0-dev.0`. Before `1.0.0`, preview releases may include breaking changes to
-storage, configuration, and UI. See [`CHANGELOG.md`](CHANGELOG.md) for what changed.
+```bash
+pnpm tauri:dev     # run the shell against the dev server
+pnpm tauri:build   # bundle for the current OS (unsigned)
+```
+
+Tauri does not change the XMPP model: the web client remains the full product,
+and the desktop app is the comfortable way to keep it open all day.
+
+---
+
+## Self-hosting
+
+Avio is a client, not a platform. There is no Avio backend to deploy and no
+Avio-hosted web version.
+
+- `pnpm build` produces a static SPA in `.output/public`.
+- `pnpm serve:static` serves that build locally with SPA fallback.
+- Any HTTPS static host or reverse proxy can serve the same files.
+- Point Avio at any standards-compliant XMPP server, such as Prosody or
+  ejabberd, exposing WebSocket (`wss://`) or BOSH (`https://`).
+- Allow the app's origin on the server, and use a valid TLS certificate.
+
+The same static build is the Tauri frontend and the browser development harness.
+For server setup, discovery, CSP, and troubleshooting, see
+[`docs/connections.md`](docs/connections.md). For the local Prosody container,
+see [`dev/xmpp/README.md`](dev/xmpp/README.md).
+
+---
+
+## Privacy & Security
+
+- **Messages are text.** Bodies render as plain text. Avio never renders XHTML-IM
+  or raw HTML, so message contents cannot execute in the app.
+- **Passwords stay out of `localStorage`.** The web client keeps a tab-scoped
+  password in `sessionStorage` so a refresh can restore the session; it is
+  cleared on logout and auth failure. The desktop build stores it in the OS
+  keychain and migrates any legacy web copy on first launch.
+- **Session details are remembered locally.** The address, transport URLs,
+  resource, and chat preferences stay on the device so the app can restore your
+  session. Read receipts and typing indicators can be turned off in
+  Settings > Chats.
+- **OMEMO is experimental and unaudited.** It is opt-in per direct conversation,
+  requires a local passphrase, and only protects messages when enabled and every
+  participating device is verified. Treat it as preview software, not a guarantee.
+- **No Avio server sees your traffic.** Messages travel from your device to your
+  server, then federate directly to the recipient's server. Your history lives
+  under your server's rules.
+- **Strict transport.** Browsers and the desktop webview can only use `wss://` or
+  `https://`; production endpoints must be TLS. A generated Content Security
+  Policy restricts what the app may load and connect to.
+
+---
+
+## Project Structure
+
+```text
+src/
+  components/   auth, chat, layout, settings, call, and shared UI
+  lib/          XMPP adapters, store, OMEMO, storage, formatting
+  hooks/        React bindings for stores and browser APIs
+  providers/    app-wide context providers
+  routes/       thin TanStack Start route files
+  styles/       Tailwind layers and global CSS
+  types/        shared domain types
+src-tauri/      Tauri v2 desktop shell (Rust)
+docs/           architecture, connections, security, backlog
+dev/xmpp/       local Prosody container for development and tests
+```
+
+Data flows one way: stanza events are normalized by `lib/xmpp` adapters, applied to the store, and read by components through selectors and hooks. Components never import stanza types.
+
+---
+
+## Contributing
+
+Contributions are welcome. Avio uses **pnpm only** for installs and scripts.
+
+- Use **Base UI**, never Radix, and **Remix Icon**, never Lucide or hand-rolled SVGs.
+- Components compose and render; protocol, formatting, and grouping logic belongs
+  in `src/lib`.
+- Hand-written files stay under 300 lines. Extract shared logic on the second use.
+- Run `pnpm verify` before opening a pull request. After React changes, also run
+  `pnpm react:doctor`; after XMPP changes, run `pnpm test:integration` with
+  `pnpm xmpp:up`.
+
+The full component, typing, dependency, and security rules live in
+[`AGENTS.md`](AGENTS.md). Deferred work is tracked in
+[`docs/backlog.md`](docs/backlog.md), not in `TODO` comments.
+
+---
 
 ## License
 
@@ -235,8 +204,11 @@ Avio is free software: you can redistribute it and/or modify it under the terms
 of the GNU General Public License as published by the Free Software Foundation,
 version 3.
 
-Avio is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
-PURPOSE. See the [GNU General Public License v3](LICENSE) for details.
+Avio is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the [GNU General Public License v3](LICENSE) for details.
+
+Version `0.1.0-dev.0` follows [Semantic Versioning](https://semver.org/); see
+[`CHANGELOG.md`](CHANGELOG.md) for what changed.
 
 Copyright (C) 2026 Avio contributors.

@@ -9,6 +9,7 @@ import { SubscriptionRequests } from "#/components/chat/list/subscription-reques
 import { useChatPreferences } from "#/hooks/use-chat-preferences";
 import { useDebouncedValue } from "#/hooks/use-debounced-value";
 import { useXmppActions, useXmppState } from "#/hooks/xmpp/use-xmpp";
+import { clearConversationCallHistory } from "#/lib/storage/call-history";
 import { selectConversationSummaries } from "#/lib/xmpp/selectors";
 import type { ChatFilter, ChatSort } from "#/types/chat-ui";
 
@@ -70,6 +71,8 @@ export function ChatList() {
 	}, [allSummaries, debouncedSearch, filter, getPreference, sort]);
 
 	function handleDelete(jid: string) {
+		const account = state.account?.bareJid;
+		if (account) clearConversationCallHistory(account, jid);
 		actions.deleteConversation(jid);
 		if (activeJid === jid) {
 			navigate({ to: "/chat" });

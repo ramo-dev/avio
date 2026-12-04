@@ -30,6 +30,15 @@ export interface CallSession {
 	startedAt: number | null;
 }
 
+export interface CallHistoryEntry {
+	id: string;
+	conversationJid: string;
+	timestamp: number;
+	event: CallEvent;
+	/** Keeps restored group calls out of direct conversations. */
+	group?: boolean;
+}
+
 export type CallEventStatus =
 	| "active"
 	| "ended"

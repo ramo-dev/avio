@@ -34,9 +34,10 @@ Deferred work lives here instead of `TODO` comments. Each item should include en
   and contact avatars still fall back to initials. Add hash presence plus
   data/metadata fetching and caching for contacts.
 - **Call signaling** — the call layout, minimized bar, and timeline states
-  exist behind a setting. Call events are session-only, so add persistence
-  alongside Jingle session negotiation, ICE/TURN settings, native microphone
-  and camera permissions. Local capture now drives the active call UI;
+  exist behind a setting. Call events persist locally per account and are
+  restored on reconnect; syncing them across devices needs a server archive
+  or a custom pubsub schema. Add Jingle session negotiation, ICE/TURN
+  settings, and native microphone and camera permissions. Local capture now drives the active call UI;
   confirm it works in the packaged WKWebView before building signaling
   around it. Group calls currently use a participant-tile layout seeded from
   room occupants; `CallParticipant.stream` is ready for remote tracks and the

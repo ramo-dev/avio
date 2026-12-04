@@ -51,13 +51,12 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 			`${now()}-${Math.random().toString(36).slice(2)}`);
 
 	const omemo = createOmemoStoreBridge(deps.adapter, handleEvent);
-	function getState() {
-		return state;
-	}
-	function addMessage(message: ChatMessage) {
+	const getState = () => state;
+	const addMessage = (message: ChatMessage) =>
 		handleEvent({ type: "message", message });
-	}
-	const getServerCapabilities = () => deps.adapter.getServerCapabilities();
+	const addHistory = (messages: ChatMessage[]) => {
+		if (messages.length) handleEvent({ type: "history", messages });
+	};
 	async function loadRoomPreview(jid: string): Promise<RoomPreviewResult> {
 		const result = await deps.adapter.loadRoomPreview(jid);
 		if (result.status === "ok" && result.messages.length > 0) {
@@ -271,10 +270,11 @@ export function createXmppStore(deps: XmppStoreDeps): XmppStore {
 		...createContactActions(deps.adapter, handleEvent, setError),
 		...groups,
 		addMessage,
+		addHistory,
 		loadRoomPreview,
 		refreshRoomMembers,
 		getOmemoPep: omemo.getOmemoPep,
-		getServerCapabilities,
+		getServerCapabilities: () => deps.adapter.getServerCapabilities(),
 		subscribeOmemo: omemo.subscribe,
 		uploadAttachment: (file, onProgress) =>
 			uploadAttachmentWithErrors({

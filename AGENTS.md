@@ -91,10 +91,13 @@ Never import stanza types into components. Normalize at the adapter boundary.
 - Component-local prop types may stay inline.
 - Do not duplicate types between files. Import from `src/types`.
 
-### Helpers and DRY
+### Reuse, helpers, and DRY
+- Search `src/components`, `src/lib`, and `src/hooks` before building. Extend an existing component or helper with a prop or variant instead of creating a parallel implementation.
+- One experience per concept. A 1:1 call and a group call are the same participant gallery with different headcounts; differences belong in data or small variants, not separate screens.
+- Prefer the lazy, clever path: parameterize, compose, and delete the superseded implementation. A refactor that removes more code than it adds is usually the right one.
 - JID parsing, message normalization, presence selection, time formatting, avatar initials, and grouping are helpers in `src/lib`.
 - Do not hardcode protocol details, regexes, or display logic inside components.
-- No copy-pasted logic across components. Extract on the second use.
+- No copy-pasted logic across components. Extract on the second use. Keep rendering in components and behavior in hooks or `src/lib`.
 
 ### No TODO comments
 - Do not write `TODO`, `FIXME`, or “implement later” comments.

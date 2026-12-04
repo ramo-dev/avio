@@ -9,6 +9,8 @@ import {
 } from "react";
 import { useCallMedia } from "#/hooks/use-call-media";
 import { useXmppActions, useXmppState } from "#/hooks/xmpp/use-xmpp";
+import { callHistoryMessages } from "#/lib/call/history";
+import { appendCallHistory, loadCallHistory } from "#/lib/storage/call-history";
 import type {
 	CallEvent,
 	CallKind,
@@ -126,24 +128,42 @@ export function CallProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	const record = useCallback(
-		(session: CallSession, event: CallEvent) => {
+		(session: CallSession, callEvent: CallEvent) => {
 			const account = state.account?.bareJid;
 			if (!account) return;
 			const outgoing = session.direction === "outgoing";
+			const id = newId();
+			const timestamp = Date.now();
 			actions.addMessage({
-				id: newId(),
+				id,
 				conversationJid: session.peerJid,
 				from: outgoing ? account : session.peerJid,
 				to: outgoing ? session.peerJid : account,
 				body: "",
-				timestamp: Date.now(),
+				timestamp,
 				direction: session.direction,
 				status: "delivered",
-				call: event,
+				call: callEvent,
+			});
+			appendCallHistory(account, {
+				id,
+				conversationJid: session.peerJid,
+				timestamp,
+				event: callEvent,
+				group: session.group,
 			});
 		},
 		[actions, state.account?.bareJid],
 	);
+
+	const accountJid = state.account?.bareJid ?? null;
+	const connectionStatus = state.connection.status;
+	useEffect(() => {
+		if (!accountJid || connectionStatus !== "connected") return;
+		const entries = loadCallHistory(accountJid);
+		if (entries.length === 0) return;
+		actions.addHistory(callHistoryMessages(accountJid, entries));
+	}, [accountJid, actions, connectionStatus]);
 
 	const finish = useCallback(
 		(status: CallEvent["status"]) => {

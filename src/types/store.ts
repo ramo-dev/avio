@@ -175,6 +175,8 @@ export interface XmppStore {
 	): Promise<ChatMessage | null>;
 	/** Adds a decrypted or placeholder message to the conversation timeline. */
 	addMessage(message: ChatMessage): void;
+	/** Merges locally persisted messages without changing unread counters. */
+	addHistory(messages: ChatMessage[]): void;
 	getOmemoPep(): Promise<OmemoPepClient>;
 	loadRoomPreview(jid: string): Promise<RoomPreviewResult>;
 	getServerCapabilities(): Promise<ServerCapabilities>;

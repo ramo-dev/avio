@@ -32,9 +32,14 @@ without a deprecation period.
   scrollable side or bottom strip; crowded galleries fold extra people into a
   "+N others" tile. Active speakers get a Meet-style blue ring driven by a
   shared Web Audio analyser, for local and remote tracks alike.
-- The in-call chat slides over the stage with the shared message list and
-  composer, and minimizing or expanding a call crossfades between the stage
-  and the mini bar. Both respect `prefers-reduced-motion`.
+- The in-call chat is a resizable panel in the same split as the call stage,
+  using the chat workspace's resizable primitives. It sits beside the stage on
+  desktop and below it in portrait, remembers its size, and never overlaps the
+  video. Minimizing or expanding a call crossfades between the stage and the
+  mini bar, with reduced-motion fallbacks.
+- Call timeline rows persist per account and device, then merge back into the
+  transcript after a refresh or a later login. Deleting a conversation clears
+  its local call history as well.
 - macOS camera and microphone usage descriptions, plus a Settings > Calls
   "Test devices" check that opens `getUserMedia` and shows a local preview.
 - Call layout states: incoming accept/decline, outgoing ringing, active

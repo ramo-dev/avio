@@ -163,7 +163,10 @@ export function reduceHistory(
 			...next,
 			contacts: isGroupMessage
 				? next.contacts
-				: ensureContact(next.contacts, message.from),
+				: ensureContact(
+						next.contacts,
+						message.direction === "outgoing" ? message.to : message.from,
+					),
 			conversations: {
 				...next.conversations,
 				[jid]: {

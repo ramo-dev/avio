@@ -35,6 +35,7 @@ import {
 } from "#/components/ui/tooltip";
 import { useSettings } from "#/hooks/use-settings";
 import { useXmppActions, useXmppState } from "#/hooks/xmpp/use-xmpp";
+import { clearConversationCallHistory } from "#/lib/storage/call-history";
 import { displayJidName } from "#/lib/xmpp/jid";
 import { useCall } from "#/providers/call-provider";
 import type { CallKind } from "#/types/call";
@@ -87,6 +88,8 @@ export function HeaderActions({
 	}
 
 	function clearChat() {
+		const account = state.account?.bareJid;
+		if (account) clearConversationCallHistory(account, jid);
 		actions.deleteConversation(jid);
 		setClearOpen(false);
 		void navigate({ to: "/chat" });
