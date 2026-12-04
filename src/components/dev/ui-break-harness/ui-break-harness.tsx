@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ConversationList } from "#/components/chat/list/conversation-list/conversation-list";
 import {
 	demoItems,
@@ -35,19 +35,18 @@ function fixtureFor(mode: Mode): ConversationListItem[] {
 	}
 }
 
-function initialMode(): Mode {
-	if (typeof window === "undefined") return "demo";
-	const value = new URLSearchParams(window.location.search).get("mode");
-	return MODES.some((option) => option.value === value)
-		? (value as Mode)
-		: "demo";
-}
-
 export function UiBreakHarness() {
-	const [mode, setMode] = useState<Mode>(initialMode);
+	const [mode, setMode] = useState<Mode>("demo");
 	const [preferences, setPreferences] = useState<
 		Record<string, ChatPreference>
 	>({});
+
+	useEffect(() => {
+		const value = new URLSearchParams(window.location.search).get("mode");
+		if (MODES.some((option) => option.value === value)) {
+			setMode(value as Mode);
+		}
+	}, []);
 	const items = useMemo(() => {
 		return fixtureFor(mode).map((item) => ({
 			...item,
