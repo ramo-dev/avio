@@ -7,12 +7,7 @@ import {
 	type ConnectOptionsValue,
 } from "#/components/auth/connect-options/connect-options";
 import { Button } from "#/components/ui/button";
-import {
-	Field,
-	FieldDescription,
-	FieldGroup,
-	FieldLabel,
-} from "#/components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { useXmppActions, useXmppState } from "#/hooks/xmpp/use-xmpp";
@@ -113,9 +108,6 @@ export function ConnectForm() {
 						disabled={connecting}
 						required
 					/>
-					<FieldDescription>
-						Your full XMPP address, including the domain.
-					</FieldDescription>
 				</Field>
 
 				<Field>
